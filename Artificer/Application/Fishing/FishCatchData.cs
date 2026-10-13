@@ -50,19 +50,21 @@ public static class FishCatchFormat
 public static partial class FishCatchData
 {
     // BaitItemId 0 = isca desconhecida na fonte GB; FishTug/FishHookset.Unknown = sem .Bite na fonte.
-    internal static IReadOnlyList<(string Expansion, IReadOnlyDictionary<uint, FishCatchInfo> Data)> Sources { get; } =
-    [
-        ("DT", EntriesDT()),
-    ];
+    // Cada fonte é um array de pares (não dicionário) para que id duplicado dentro da expansão fique detectável.
+    internal static IReadOnlyList<(string Expansion, (uint Id, FishCatchInfo Info)[] Data)> Sources { get; }
 
-    public static IReadOnlyDictionary<uint, FishCatchInfo> Entries { get; } = Merge();
+    public static IReadOnlyDictionary<uint, FishCatchInfo> Entries { get; }
 
-    private static Dictionary<uint, FishCatchInfo> Merge()
+    static FishCatchData()
     {
+        Sources =
+        [
+            ("DT", EntriesDT()),
+        ];
         var merged = new Dictionary<uint, FishCatchInfo>();
         foreach (var (_, data) in Sources)
             foreach (var (id, info) in data)
                 merged.TryAdd(id, info);
-        return merged;
+        Entries = merged;
     }
 }

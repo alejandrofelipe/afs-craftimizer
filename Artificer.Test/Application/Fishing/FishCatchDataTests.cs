@@ -8,7 +8,7 @@ namespace Artificer.Test.Application.Fishing;
 public sealed class FishCatchDataTests
 {
     [TestMethod]
-    public void Entries_CoverAllThreeMoons() // piso: Sinus tinha ~90 missões (451–544), Oizys ~50 (1650–1699)
+    public void Entries_CoverCosmicMissionFish() // piso: Sinus tinha ~90 missões (451–544), Oizys ~50 (1650–1699)
         => Assert.IsTrue(FishCatchData.Entries.Count >= 60,
             $"Esperado >= 60 peixes cosmic, obtido {FishCatchData.Entries.Count}");
 
@@ -64,8 +64,8 @@ public sealed class FishCatchDataTests
     }
 
     [TestMethod]
-    public void Sources_HaveNoDuplicateKeysAcrossExpansions()
-        => Assert.AreEqual(FishCatchData.Sources.Sum(s => s.Data.Count), FishCatchData.Entries.Count,
+    public void Sources_HaveNoDuplicateKeys()
+        => Assert.AreEqual(FishCatchData.Sources.Sum(s => s.Data.Length), FishCatchData.Entries.Count,
             "Item id duplicado entre partials de expansão");
 
     [TestMethod]
@@ -73,7 +73,7 @@ public sealed class FishCatchDataTests
     {
         foreach (var (id, e) in FishCatchData.Entries)
         {
-            Assert.IsTrue(e.TimeStart <= 1440, $"Peixe {id}: TimeStart {e.TimeStart}");
+            Assert.IsTrue(e.TimeStart < 1440, $"Peixe {id}: TimeStart {e.TimeStart}");
             Assert.IsTrue(e.TimeEnd <= 1440, $"Peixe {id}: TimeEnd {e.TimeEnd}");
         }
     }
