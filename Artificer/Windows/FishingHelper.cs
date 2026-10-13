@@ -27,6 +27,7 @@ public sealed unsafe partial class FishingHelper : Window, IDisposable
     private bool ShouldOpen { get; set; }
 
     private sealed record SpotFishEntry(uint Id, string Name, ushort Icon, string Label, bool IsMission);
+
     public FishingHelper(global::Artificer.Plugin.Plugin plugin) : base("Fishing Helper###ArtificerFishingHelper")
     {
         _plugin = plugin;
@@ -141,6 +142,7 @@ public sealed unsafe partial class FishingHelper : Window, IDisposable
             .Distinct()
             .ToArray();
     }
+
     public override void PreDraw()  { base.PreDraw(); Theme.Push(); }
     public override void PostDraw() { Theme.Pop(); base.PostDraw(); }
 

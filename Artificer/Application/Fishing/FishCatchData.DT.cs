@@ -1,8 +1,10 @@
 // Dados de captura derivados do GatherBuddy (Apache License 2.0)
 // https://github.com/Ottermandias/GatherBuddy — GatherBuddy.GameData/Data/Fish/Data7.0.cs..Data7.5.cs
 // Extraído em 2026-08-31 (Cosmic) e 2026-10-12 (restante de DT; referência: patch 7.5). Manter via diff desses arquivos a cada patch.
-// BaitItemId 0 = isca desconhecida na fonte GB (lacuna comunitária: decisão 2026-08-31 de incluir
-// esses ~97 peixes com sentinela em vez de excluir ou inventar dado; ver comentário de cada entry).
+// BaitItemId 0 = isca desconhecida na fonte GB (lacuna comunitária); sem .Bite na fonte => Tug/Hookset Unknown.
+// Decisão 2026-08-31: incluir esses 98 peixes com sentinela em vez de excluir ou inventar dado; ver comentário de cada entry.
+// Spearfishing fora do escopo (blocos .Spear não entram). Peixes de Ocean Fishing incluídos (chamadas .Ocean ignoradas);
+// só os PONTOS de oceano são excluídos da detecção de ponto (FishingSpots).
 using System.Collections.Generic;
 
 namespace Artificer.Application.Fishing;

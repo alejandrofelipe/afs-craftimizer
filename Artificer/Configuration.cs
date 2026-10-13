@@ -114,8 +114,10 @@ public partial class Configuration
     /// </summary>
     public bool EnableCosmicToolTracking { get; set; } = true;
 
-    /// <summary>Enable the Cosmic Fishing Helper window (required fish for the active mission).</summary>
+    /// <summary>Enable the Cosmic mission fishing helper (required fish for the active mission in the Fishing Helper window).</summary>
     public bool EnableCosmicFishingHelper { get; set; } = true;
+
+    /// <summary>Enable the fishing spot helper (catch data for the fishing spot the player is standing at, in the Fishing Helper window).</summary>
     public bool EnableFishingSpotHelper { get; set; } = true;
 
     /// <summary>User-hidden the CosmicTracker window; it will not reopen automatically.</summary>

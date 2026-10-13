@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Artificer.Plugin;
+using Artificer.Utils;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 
@@ -8,6 +9,8 @@ namespace Artificer.Application.Fishing;
 // Main/framework thread only (estado mutável não é thread-safe).
 public sealed unsafe class FishingStateReader
 {
+    // Status "Fisher's Intuition" no sheet (7.5); usado só se a busca por nome falhar.
+    private const uint FallbackIntuitionStatusId = 568;
     private static HashSet<uint>? _intuitionStatusIds;
 
     // Acumula só aumentos de inventário: mooch/venda/turn-in (quedas) não desfazem capturas.
@@ -89,6 +92,12 @@ public sealed unsafe class FishingStateReader
         foreach (var s in LuminaSheets.StatusSheetEnglish)
             if (s.Name.ExtractText() == "Fisher's Intuition")
                 ids.Add(s.RowId);
+        // Resolvido uma única vez (cache estático), então o aviso sai uma vez.
+        if (ids.Count == 0)
+        {
+            Log.Warning($"[FishingStateReader] Status \"Fisher's Intuition\" not found by name; falling back to status id {FallbackIntuitionStatusId}.");
+            ids.Add(FallbackIntuitionStatusId);
+        }
         return ids;
     }
 }

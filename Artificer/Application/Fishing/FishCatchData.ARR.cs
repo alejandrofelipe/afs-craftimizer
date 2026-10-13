@@ -2,7 +2,8 @@
 // https://github.com/Ottermandias/GatherBuddy — GatherBuddy.GameData/Data/Fish/Data2.0.cs..Data2.5.cs
 // Extraído em 2026-10-12 (referência: patch 7.5). Manter via diff desses arquivos a cada patch.
 // BaitItemId 0 = isca desconhecida na fonte GB (lacuna comunitária); sem .Bite na fonte => Tug/Hookset Unknown.
-// Spearfishing fora do escopo (blocos .Spear não entram). Ocean Fishing incluído (chamadas .Ocean ignoradas).
+// Spearfishing fora do escopo (blocos .Spear não entram). Peixes de Ocean Fishing incluídos (chamadas .Ocean ignoradas);
+// só os PONTOS de oceano são excluídos da detecção de ponto (FishingSpots).
 using System.Collections.Generic;
 
 namespace Artificer.Application.Fishing;
@@ -85,7 +86,7 @@ public static partial class FishCatchData
     (4939, new(2592, [], FishTug.Weak, FishHookset.Precise)), // Mudskipper
     (4940, new(2618, [], FishTug.Strong, FishHookset.Powerful)), // Rainbow Trout
     (4941, new(2590, [], FishTug.Weak, FishHookset.Precise)), // River Crab
-    (4942, new(2592, [], FishTug.Weak, FishHookset.Precise)), // Ala Mhigan Fighting data
+    (4942, new(2592, [], FishTug.Weak, FishHookset.Precise)), // Ala Mhigan Fighting Fish
     (4943, new(2592, [], FishTug.Strong, FishHookset.Powerful)), // Faerie Bass
     (4944, new(2592, [], FishTug.Weak, FishHookset.Precise)), // Acorn Snail
     (4945, new(2592, [], FishTug.Weak, FishHookset.Precise, TimeStart: 900, TimeEnd: 600)), // Dark Sleeper
@@ -100,7 +101,7 @@ public static partial class FishCatchData
     (4954, new(2594, [], FishTug.Weak, FishHookset.Precise)), // Pond Mussel
     (4955, new(2614, [], FishTug.Strong, FishHookset.Powerful)), // Warmwater Trout
     (4956, new(2610, [], FishTug.Strong, FishHookset.Powerful)), // Glass Perch
-    (4957, new(2626, [], FishTug.Strong, FishHookset.Powerful)), // Four-eyed data
+    (4957, new(2626, [], FishTug.Strong, FishHookset.Powerful)), // Four-eyed Fish
     (4958, new(2594, [], FishTug.Strong, FishHookset.Powerful, TimeStart: 1020, TimeEnd: 600)), // Black Eel
     (4959, new(2614, [], FishTug.Strong, FishHookset.Powerful)), // Dark Bass
     (4960, new(2595, [], FishTug.Weak, FishHookset.Precise)), // Aegis Shrimp
