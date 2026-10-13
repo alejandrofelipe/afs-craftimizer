@@ -5,6 +5,7 @@ using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
@@ -12,6 +13,25 @@ namespace Artificer.Windows;
 
 public sealed unsafe partial class FishingHelper
 {
+    // Caches estáticos: dados imutáveis das sheets; acessados somente pela main thread (Update/Draw), sem sincronização.
+    private static readonly Dictionary<uint, string> ItemNames = [];
+    private static readonly Dictionary<uint, string> WeatherNames = [];
+    private static readonly Dictionary<uint, string?> ConditionsTexts = [];
+
+    private static string ItemName(uint id)
+    {
+        if (!ItemNames.TryGetValue(id, out var name))
+            ItemNames[id] = name = LuminaSheets.ItemSheet.GetRowOrDefault(id)?.Name.ExtractText() ?? $"#{id}";
+        return name;
+    }
+
+    private static string WeatherName(uint id)
+    {
+        if (!WeatherNames.TryGetValue(id, out var name))
+            WeatherNames[id] = name = LuminaSheets.WeatherSheet.GetRowOrDefault(id)?.Name.ExtractText() ?? $"#{id}";
+        return name;
+    }
+
     public override void Draw()
     {
         if (_mission is { } mission)
@@ -35,16 +55,12 @@ public sealed unsafe partial class FishingHelper
                 using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
                     ImGui.TextUnformatted(spot.Name);
             });
-            var missionIds = _mission?.Fish.Select(f => f.ItemId).ToHashSet() ?? [];
-            foreach (var id in spot.FishItemIds.OrderBy(id => missionIds.Contains(id) ? 0 : 1)) // OrderBy é estável
+            foreach (var fish in _spotFish)
             {
-                var item = LuminaSheets.ItemSheet.GetRowOrDefault(id);
-                var name = item?.Name.ExtractText() ?? $"#{id}";
-                var isMission = missionIds.Contains(id);
-                if (isMission && _justEnteredSpot)
+                if (fish.IsMission && _autoOpenPending)
                     ImGui.SetNextItemOpen(true, ImGuiCond.Always);
-                var open = ImGui.CollapsingHeader($"{name}##fish{spot.RowId}_{id}");
-                if (isMission)
+                var open = ImGui.CollapsingHeader(fish.Label);
+                if (fish.IsMission)
                 {
                     ImGui.SameLine();
                     ImGuiUtils.DrawBadgePill("mission", Colors.CosmicMission);
@@ -52,9 +68,10 @@ public sealed unsafe partial class FishingHelper
                 if (open)
                 {
                     using (ImRaii.PushIndent())
-                        DrawFishCard(id, name, item?.Icon ?? 0, 0);
+                        DrawFishCard(fish.Id, fish.Name, fish.Icon, 0);
                 }
             }
+            _autoOpenPending = false; // seção do spot realmente desenhada: consome o latch
         }
     }
 
@@ -63,7 +80,8 @@ public sealed unsafe partial class FishingHelper
         var iconSize = new Vector2(ImGui.GetFrameHeight());
         var gap = 6 * ImGuiHelpers.GlobalScale;
 
-        DrawItemIcon(iconId, iconSize, name);
+        DrawItemIcon(iconId, iconSize);
+        ImGuiUtils.HoveredTooltip(name);
         ImGui.SameLine(0, gap);
         ImGui.AlignTextToFramePadding();
         ImGui.TextUnformatted(name);
@@ -97,7 +115,8 @@ public sealed unsafe partial class FishingHelper
             };
             using (ImRaii.PushColor(ImGuiCol.Text, tugColor))
                 ImGui.TextUnformatted($"({FishCatchFormat.TugText(info.Tug)})");
-            ImGuiUtils.HoveredTooltip($"{info.Tug} bite");
+            if (ImGui.IsItemHovered())
+                ImGuiUtils.Tooltip($"{info.Tug} bite");
             first = false;
         }
         if (info.Hookset != FishHookset.Unknown)
@@ -118,7 +137,7 @@ public sealed unsafe partial class FishingHelper
         if (info.Snagging)
             FlowPill("Snagging", Colors.Durability, ref first);
 
-        if (BuildConditionsText(info) is { } conditions)
+        if (ConditionsText(itemId, info) is { } conditions)
         {
             using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
                 ImGui.TextWrapped(conditions);
@@ -126,6 +145,13 @@ public sealed unsafe partial class FishingHelper
 
         if (info.Predators is { Length: > 0 } predators)
             DrawPredators(predators);
+    }
+
+    private static string? ConditionsText(uint itemId, FishCatchInfo info)
+    {
+        if (!ConditionsTexts.TryGetValue(itemId, out var text))
+            ConditionsTexts[itemId] = text = BuildConditionsText(info);
+        return text;
     }
 
     private static string? BuildConditionsText(FishCatchInfo info)
@@ -143,9 +169,6 @@ public sealed unsafe partial class FishingHelper
         return parts.Count == 0 ? null : string.Join(" · ", parts);
     }
 
-    private static string WeatherName(uint id)
-        => LuminaSheets.WeatherSheet.GetRowOrDefault(id)?.Name.ExtractText() ?? $"#{id}";
-
     private void DrawPredators((uint FishId, int Count)[] predators)
     {
         if (_state.IntuitionActive)
@@ -157,7 +180,7 @@ public sealed unsafe partial class FishingHelper
         var width = ImGui.GetContentRegionAvail().X;
         foreach (var p in _state.GetPredatorProgress(predators))
         {
-            var predName = LuminaSheets.ItemSheet.GetRowOrDefault(p.FishId)?.Name.ExtractText() ?? $"#{p.FishId}";
+            var predName = ItemName(p.FishId);
             if (p.Done)
             {
                 using (ImRaii.PushColor(ImGuiCol.Text, Colors.Good))
@@ -173,23 +196,24 @@ public sealed unsafe partial class FishingHelper
     {
         var gap = 6 * ImGuiHelpers.GlobalScale;
         var baitItem = LuminaSheets.ItemSheet.GetRowOrDefault(info.BaitItemId);
-        var baitName = baitItem?.Name.ExtractText() ?? $"#{info.BaitItemId}";
         var owned = _state.GetItemCount(info.BaitItemId);
         var equipped = _state.EquippedBait == info.BaitItemId;
-        var (stateIcon, stateColor, stateText) = equipped
-            ? (FontAwesomeIcon.Check, Colors.Good, "equipped")
+        var (stateIcon, stateColor) = equipped
+            ? (FontAwesomeIcon.Check, Colors.Good)
             : owned > 0
-                ? (FontAwesomeIcon.Circle, Colors.TextMuted, $"in inventory ({owned})")
-                : (FontAwesomeIcon.Times, Colors.Bad, "not in inventory");
-        var tooltip = $"Bait: {baitName} — {stateText}";
+                ? (FontAwesomeIcon.Circle, Colors.TextMuted)
+                : (FontAwesomeIcon.Times, Colors.Bad);
 
-        DrawItemIcon(baitItem?.Icon ?? 0, iconSize, tooltip);
+        DrawItemIcon(baitItem?.Icon ?? 0, iconSize);
+        if (ImGui.IsItemHovered())
+            ImGuiUtils.Tooltip(BaitTooltip(info.BaitItemId, equipped, owned));
         ImGui.SameLine(0, 2 * ImGuiHelpers.GlobalScale);
         ImGui.AlignTextToFramePadding();
         using (ImRaii.PushFont(UiBuilder.IconFont))
         using (ImRaii.PushColor(ImGuiCol.Text, stateColor))
             ImGui.TextUnformatted(stateIcon.ToIconString());
-        ImGuiUtils.HoveredTooltip(tooltip);
+        if (ImGui.IsItemHovered())
+            ImGuiUtils.Tooltip(BaitTooltip(info.BaitItemId, equipped, owned));
 
         foreach (var moochId in info.MoochChain)
         {
@@ -199,8 +223,16 @@ public sealed unsafe partial class FishingHelper
                 ImGui.TextUnformatted("→");
             ImGui.SameLine(0, gap);
             var moochItem = LuminaSheets.ItemSheet.GetRowOrDefault(moochId);
-            DrawItemIcon(moochItem?.Icon ?? 0, iconSize, $"Mooch: {moochItem?.Name.ExtractText() ?? $"#{moochId}"}");
+            DrawItemIcon(moochItem?.Icon ?? 0, iconSize);
+            if (ImGui.IsItemHovered())
+                ImGuiUtils.Tooltip($"Mooch: {ItemName(moochId)}");
         }
+    }
+
+    private static string BaitTooltip(uint baitId, bool equipped, int owned)
+    {
+        var stateText = equipped ? "equipped" : owned > 0 ? $"in inventory ({owned})" : "not in inventory";
+        return $"Bait: {ItemName(baitId)} — {stateText}";
     }
 
     // Pill que quebra a linha quando não cabe no espaço restante.
@@ -216,12 +248,11 @@ public sealed unsafe partial class FishingHelper
         first = false;
     }
 
-    private void DrawItemIcon(uint iconId, Vector2 size, string tooltip)
+    private void DrawItemIcon(uint iconId, Vector2 size)
     {
         if (iconId == 0)
             ImGui.Dummy(size);
         else
             ImGui.Image(_plugin.IconManager.GetIconCached(iconId).Handle, size);
-        ImGuiUtils.HoveredTooltip(tooltip);
     }
 }

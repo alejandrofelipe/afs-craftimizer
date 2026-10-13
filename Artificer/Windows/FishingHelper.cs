@@ -17,10 +17,16 @@ public sealed unsafe partial class FishingHelper : Window, IDisposable
     private readonly FishingStateReader _state = new();
     private CosmicFishingMission? _mission;
     private FishingSpotInfo? _spot;
-    private uint _lastSpotId;
-    private bool _justEnteredSpot;
+    private uint _lastNonZeroSpotId;
+    private ushort _lastMissionId;
+    private bool _autoOpenPending; // latch: aberto em Draw (missao) ate a secao do spot ser realmente desenhada
+    private uint _cacheSpotId;
+    private ushort _cacheMissionId;
+    private SpotFishEntry[] _spotFish = [];
+    private uint[] _trackedPredators = [];
     private bool ShouldOpen { get; set; }
 
+    private sealed record SpotFishEntry(uint Id, string Name, ushort Icon, string Label, bool IsMission);
     public FishingHelper(global::Artificer.Plugin.Plugin plugin) : base("Fishing Helper###ArtificerFishingHelper")
     {
         _plugin = plugin;
@@ -64,38 +70,77 @@ public sealed unsafe partial class FishingHelper : Window, IDisposable
             return false;
 
         _mission = null;
+        ushort activeMissionId = 0;
         if (config.EnableCosmicFishingHelper)
         {
             var wks = WKSManager.Instance();
             if (wks != null && wks->IsLoaded && wks->State.CurrentMission.MissionUnitRowId is var missionId and not 0)
+            {
                 _mission = CosmicFishingMissions.Resolve(missionId);
+                if (_mission != null)
+                    activeMissionId = missionId;
+            }
         }
 
         _spot = config.EnableFishingSpotHelper
             ? FishingSpots.Current((ushort)Service.ClientState.TerritoryType, player.Position.X, player.Position.Z)
             : null;
         var spotId = _spot?.RowId ?? 0;
-        _justEnteredSpot = spotId != 0 && spotId != _lastSpotId;
-        _lastSpotId = spotId;
 
         if (_mission == null && _spot == null)
             return false;
 
-        _state.Update(spotId, TrackedPredators());
+        // Latch do auto-open: só troca para OUTRO spot não-zero ou nova missão; transições de/para 0 não disparam
+        // (sem reabrir headers fechados pelo usuário ao oscilar na borda do raio).
+        if (spotId != 0)
+        {
+            if (spotId != _lastNonZeroSpotId)
+                _autoOpenPending = true;
+            _lastNonZeroSpotId = spotId;
+        }
+        if (activeMissionId != 0)
+        {
+            if (activeMissionId != _lastMissionId)
+                _autoOpenPending = true;
+            _lastMissionId = activeMissionId;
+        }
+
+        if (spotId != _cacheSpotId || activeMissionId != _cacheMissionId)
+            RebuildCaches(spotId, activeMissionId);
+
+        _state.Update(spotId, _trackedPredators);
         return true;
     }
 
-    private IEnumerable<uint> TrackedPredators()
+    // Recalculado só quando (spot, missão) muda: lista ordenada de peixes do spot e predadores rastreados.
+    private void RebuildCaches(uint spotId, ushort missionId)
     {
+        _cacheSpotId = spotId;
+        _cacheMissionId = missionId;
+
+        var missionIds = _mission?.Fish.Select(f => f.ItemId).ToHashSet() ?? [];
+        _spotFish = _spot is { } spot
+            ? spot.FishItemIds
+                .OrderBy(id => missionIds.Contains(id) ? 0 : 1) // OrderBy é estável
+                .Select(id =>
+                {
+                    var name = ItemName(id);
+                    var icon = LuminaSheets.ItemSheet.GetRowOrDefault(id)?.Icon ?? 0;
+                    return new SpotFishEntry(id, name, icon, $"{name}##fish{spot.RowId}_{id}", missionIds.Contains(id));
+                })
+                .ToArray()
+            : [];
+
         IEnumerable<uint> fish = _mission?.Fish.Select(f => f.ItemId) ?? [];
         if (_spot != null)
             fish = fish.Concat(_spot.FishItemIds);
-        foreach (var id in fish.Distinct())
-            if (FishCatchData.Entries.TryGetValue(id, out var info) && info.Predators is { } preds)
-                foreach (var (predId, _) in preds)
-                    yield return predId;
+        _trackedPredators = fish.Distinct()
+            .SelectMany(id => FishCatchData.Entries.TryGetValue(id, out var info) && info.Predators is { } preds
+                ? preds.Select(p => p.FishId)
+                : [])
+            .Distinct()
+            .ToArray();
     }
-
     public override void PreDraw()  { base.PreDraw(); Theme.Push(); }
     public override void PostDraw() { Theme.Pop(); base.PostDraw(); }
 
