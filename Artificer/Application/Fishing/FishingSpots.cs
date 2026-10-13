@@ -9,10 +9,12 @@ public static class FishingSpots
     // → "ponto mais próximo do território" sem checar raio.
     private const bool RequireWithinRadius = true;
 
+    // Main/framework thread only (estado estático mutável não é thread-safe).
     private static HashSet<uint>? _oceanSpotIds;
     private static ushort _cachedTerritory;
     private static List<FishingSpotInfo> _spots = [];
-    private static short _offsetX, _offsetY;
+    // Lumina Map.OffsetY applies to world Z
+    private static short _offsetX, _offsetZ;
     private static ushort _sizeFactor = 100;
 
     public static FishingSpotInfo? Current(ushort territoryId, float worldX, float worldZ)
@@ -25,7 +27,7 @@ public static class FishingSpots
             return null;
 
         var mx = FishingSpotLocator.WorldToMarker(worldX, _offsetX, _sizeFactor);
-        var mz = FishingSpotLocator.WorldToMarker(worldZ, _offsetY, _sizeFactor);
+        var mz = FishingSpotLocator.WorldToMarker(worldZ, _offsetZ, _sizeFactor);
         return FishingSpotLocator.FindNearest(_spots, mx, mz, RequireWithinRadius);
     }
 
@@ -46,20 +48,22 @@ public static class FishingSpots
     {
         _cachedTerritory = territoryId;
         _spots = [];
-        _offsetX = 0; _offsetY = 0; _sizeFactor = 100;
+        _offsetX = 0; _offsetZ = 0; _sizeFactor = 100;
 
-        if (LuminaSheets.TerritoryTypeSheet.GetRowOrDefault(territoryId) is { } territory
-            && territory.Map.ValueNullable is { } map)
-        {
-            _offsetX = map.OffsetX;
-            _offsetY = map.OffsetY;
-            _sizeFactor = map.SizeFactor;
-        }
+        // Sem mapa válido não há como converter coordenadas: nenhum ponto (Current → null).
+        if (LuminaSheets.TerritoryTypeSheet.GetRowOrDefault(territoryId) is not { } territory
+            || territory.Map.ValueNullable is not { } map
+            || map.SizeFactor == 0)
+            return;
+
+        _offsetX = map.OffsetX;
+        _offsetZ = map.OffsetY;
+        _sizeFactor = map.SizeFactor;
 
         var ocean = OceanSpotIds();
         foreach (var row in LuminaSheets.FishingSpotSheet)
         {
-            if (row.TerritoryType.RowId != territoryId || ocean.Contains(row.RowId) || (row.X == 0 && row.Z == 0))
+            if (row.TerritoryType.RowId != territoryId || ocean.Contains(row.RowId) || (row.X == 0 && row.Z == 0) || row.Radius == 0)
                 continue;
             var fish = new List<uint>();
             foreach (var item in row.Item)
