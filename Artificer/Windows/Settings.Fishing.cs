@@ -1,0 +1,39 @@
+using Dalamud.Interface.Utility;
+using Dalamud.Interface.Utility.Raii;
+
+namespace Artificer.Windows;
+
+public sealed partial class Settings
+{
+    private void DrawTabFishing()
+    {
+        using var tab = ImRaii.TabItem("Fishing", ConsumeSelectedTab("Fishing"));
+        if (!tab)
+            return;
+
+        ImGuiHelpers.ScaledDummy(5);
+
+        var isDirty = false;
+
+        DrawSectionTitle("FISHING HELPER");
+
+        DrawOption(
+            "Fishing spot helper",
+            "Shows the fish of the fishing spot you're standing on, with bait, tug, hookset, time/weather windows and requirement progress (Fisher).",
+            Config.EnableFishingSpotHelper,
+            v => Config.EnableFishingSpotHelper = v,
+            ref isDirty
+        );
+
+        DrawOption(
+            "Cosmic mission helper",
+            "Shows how to catch the fish required by your active cosmic exploration mission (Fisher).",
+            Config.EnableCosmicFishingHelper,
+            v => Config.EnableCosmicFishingHelper = v,
+            ref isDirty
+        );
+
+        if (isDirty)
+            Config.Save();
+    }
+}

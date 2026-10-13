@@ -260,6 +260,7 @@ public sealed partial class Settings : Window, IDisposable
         {
             DrawTabGeneral();
             DrawTabRecipeNote();
+            DrawTabFishing();
             if (Config.EnableSynthHelper)
                 DrawTabSynthHelper();
             DrawTabMacroEditor();
