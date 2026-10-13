@@ -59,6 +59,11 @@ public static partial class FishCatchData
     {
         Sources =
         [
+            ("ARR", EntriesARR()),
+            ("HW", EntriesHW()),
+            ("SB", EntriesSB()),
+            ("ShB", EntriesShB()),
+            ("EW", EntriesEW()),
             ("DT", EntriesDT()),
         ];
         var merged = new Dictionary<uint, FishCatchInfo>();

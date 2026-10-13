@@ -1,6 +1,6 @@
 // Dados de captura derivados do GatherBuddy (Apache License 2.0)
-// https://github.com/Ottermandias/GatherBuddy — GatherBuddy.GameData/Data/Fish/Data7.2.cs..Data7.5.cs
-// Extraído em 2026-08-31 (referência: patch 7.5). Manter via diff desses arquivos a cada patch Cosmic.
+// https://github.com/Ottermandias/GatherBuddy — GatherBuddy.GameData/Data/Fish/Data7.0.cs..Data7.5.cs
+// Extraído em 2026-08-31 (Cosmic) e 2026-10-12 (restante de DT; referência: patch 7.5). Manter via diff desses arquivos a cada patch.
 // BaitItemId 0 = isca desconhecida na fonte GB (lacuna comunitária: decisão 2026-08-31 de incluir
 // esses ~97 peixes com sentinela em vez de excluir ou inventar dado; ver comentário de cada entry).
 using System.Collections.Generic;
@@ -138,23 +138,23 @@ public static partial class FishCatchData
     (45833, new(0, [], FishTug.Weak, FishHookset.Precise)), // Argonauta Lunaris (mission 479) — isca desconhecida na fonte GB
     (45834, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Nadirichthys (mission 479) — isca desconhecida na fonte GB
     (45835, new(0, [], FishTug.Strong, FishHookset.Unknown)), // Atolla Jellyfish (mission 479) — isca desconhecida na fonte GB
-    (45836, new(45962, [], FishTug.Weak, FishHookset.Precise)), // Arsenic Axolotl (mission 480)
-    (45837, new(45962, [], FishTug.Strong, FishHookset.Powerful)), // Sunny Jellyfish (mission 480)
-    (45838, new(45962, [], FishTug.Weak, FishHookset.Precise)), // Universal Darkfin (mission 480)
-    (45839, new(45962, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Etheirys Croppie (mission 480)
-    (45840, new(45962, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 4)), // Moon Mora (mission 480)
-    (45865, new(45964, [], FishTug.Weak, FishHookset.Precise)), // Lunar Scorpion (mission 481)
-    (45866, new(45964, [], FishTug.Weak, FishHookset.Precise)), // Moonwhip (mission 481)
-    (45867, new(45964, [], FishTug.Strong, FishHookset.Powerful)), // Polypus Arsenici (mission 481)
-    (45868, new(45964, [], FishTug.Weak, FishHookset.Precise)), // Arsenic Flower (mission 481)
-    (45869, new(45964, [], FishTug.Legendary, FishHookset.Powerful)), // Arsenic Salamander (mission 481)
-    (45870, new(45964, [], FishTug.Legendary, FishHookset.Powerful)), // Eyeballingway (mission 481)
-    (45871, new(45958, [], FishTug.Weak, FishHookset.Precise)), // Moonrock Candy (mission 482)
-    (45872, new(45958, [], FishTug.Weak, FishHookset.Precise)), // Lunar Platyfish (mission 482)
-    (45873, new(45958, [], FishTug.Weak, FishHookset.Precise)), // Crenicichla Lunaris (mission 482)
-    (45874, new(45958, [45873], FishTug.Strong, FishHookset.Powerful)), // Fullmoon Ray (mission 482)
-    (45875, new(45958, [45873], FishTug.Strong, FishHookset.Powerful)), // Lunar Yellowfin (mission 482)
-    (45876, new(45958, [45873], FishTug.Legendary, FishHookset.Powerful)), // Wayeater (mission 482)
+    (45836, new(45962, [], FishTug.Weak, FishHookset.Precise, Weathers: [148])), // Arsenic Axolotl (mission 480)
+    (45837, new(45962, [], FishTug.Strong, FishHookset.Powerful, Weathers: [148])), // Sunny Jellyfish (mission 480)
+    (45838, new(45962, [], FishTug.Weak, FishHookset.Precise, Weathers: [148])), // Universal Darkfin (mission 480)
+    (45839, new(45962, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, Weathers: [148])), // Etheirys Croppie (mission 480)
+    (45840, new(45962, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 4, Weathers: [148])), // Moon Mora (mission 480)
+    (45865, new(45964, [], FishTug.Weak, FishHookset.Precise, Weathers: [49])), // Lunar Scorpion (mission 481)
+    (45866, new(45964, [], FishTug.Weak, FishHookset.Precise, Weathers: [49])), // Moonwhip (mission 481)
+    (45867, new(45964, [], FishTug.Strong, FishHookset.Powerful, Weathers: [49])), // Polypus Arsenici (mission 481)
+    (45868, new(45964, [], FishTug.Weak, FishHookset.Precise, Weathers: [49])), // Arsenic Flower (mission 481)
+    (45869, new(45964, [], FishTug.Legendary, FishHookset.Powerful, Weathers: [49])), // Arsenic Salamander (mission 481)
+    (45870, new(45964, [], FishTug.Legendary, FishHookset.Powerful, Weathers: [49])), // Eyeballingway (mission 481)
+    (45871, new(45958, [], FishTug.Weak, FishHookset.Precise, Weathers: [148])), // Moonrock Candy (mission 482)
+    (45872, new(45958, [], FishTug.Weak, FishHookset.Precise, Weathers: [148])), // Lunar Platyfish (mission 482)
+    (45873, new(45958, [], FishTug.Weak, FishHookset.Precise, Weathers: [148])), // Crenicichla Lunaris (mission 482)
+    (45874, new(45958, [45873], FishTug.Strong, FishHookset.Powerful, Weathers: [148])), // Fullmoon Ray (mission 482)
+    (45875, new(45958, [45873], FishTug.Strong, FishHookset.Powerful, Weathers: [148])), // Lunar Yellowfin (mission 482)
+    (45876, new(45958, [45873], FishTug.Legendary, FishHookset.Powerful, Weathers: [148])), // Wayeater (mission 482)
     (45804, new(0, [], FishTug.Weak, FishHookset.Precise)), // Lunar Scorpion (mission 483) — isca desconhecida na fonte GB
     (45805, new(0, [], FishTug.Weak, FishHookset.Precise)), // Moonwhip (mission 483) — isca desconhecida na fonte GB
     (45806, new(45964, [], FishTug.Weak, FishHookset.Precise)), // Lunar Anemone (mission 483)
@@ -195,11 +195,11 @@ public static partial class FishCatchData
     (45886, new(45963, [], FishTug.Strong, FishHookset.Powerful)), // Glimmerfish (mission 489)
     (45887, new(45963, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Lepopredator (mission 489)
     (45888, new(45963, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 4)), // Soliclymenia (mission 489)
-    (45815, new(45964, [], FishTug.Weak, FishHookset.Precise)), // Lunar Scorpion (mission 490)
-    (45816, new(45964, [], FishTug.Weak, FishHookset.Precise)), // Moonwhip (mission 490)
-    (45817, new(45964, [], FishTug.Strong, FishHookset.Powerful)), // Polypus Arsenici (mission 490)
-    (45818, new(45964, [], FishTug.Strong, FishHookset.Powerful)), // Lunar Tadpole (mission 490)
-    (45819, new(45964, [], FishTug.Legendary, FishHookset.Powerful)), // Grand Atopodentatus (mission 490)
+    (45815, new(45964, [], FishTug.Weak, FishHookset.Precise, TimeStart: 360, TimeEnd: 480)), // Lunar Scorpion (mission 490)
+    (45816, new(45964, [], FishTug.Weak, FishHookset.Precise, TimeStart: 360, TimeEnd: 480)), // Moonwhip (mission 490)
+    (45817, new(45964, [], FishTug.Strong, FishHookset.Powerful, TimeStart: 360, TimeEnd: 480)), // Polypus Arsenici (mission 490)
+    (45818, new(45964, [], FishTug.Strong, FishHookset.Powerful, TimeStart: 360, TimeEnd: 480)), // Lunar Tadpole (mission 490)
+    (45819, new(45964, [], FishTug.Legendary, FishHookset.Powerful, TimeStart: 360, TimeEnd: 480)), // Grand Atopodentatus (mission 490)
     (45859, new(0, [], FishTug.Weak, FishHookset.Unknown)), // Lunar Goldfish (mission 491) — isca desconhecida na fonte GB
     (45860, new(0, [], FishTug.Strong, FishHookset.Unknown)), // Lunar Minnow (mission 491) — isca desconhecida na fonte GB
     (45861, new(45963, [], FishTug.Strong, FishHookset.Powerful)), // Gleamingray (mission 491)
@@ -751,5 +751,246 @@ public static partial class FishCatchData
     (52233, new(52253, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Auxesian Core (mission 1698)
     (52234, new(52253, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Cosmic Hedgemole Cricket (mission 1699)
     (52235, new(52253, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Auxesian Cabomba (mission 1699)
+    // ──────────────────── sem missao Cosmic — 7.0 ────────────────────
+    (43664, new(43852, [], FishTug.Weak, FishHookset.Precise)), // Mosquito Fish
+    (43665, new(43849, [], FishTug.Weak, FishHookset.Precise)), // Pel Frog
+    (43666, new(43849, [], FishTug.Weak, FishHookset.Precise)), // Petticoat Tetra
+    (43667, new(43850, [], FishTug.Weak, FishHookset.Precise)), // Reasonscale Silverside
+    (43668, new(43850, [], FishTug.Weak, FishHookset.Precise)), // Stardust Shrimp
+    (43669, new(43850, [], FishTug.Weak, FishHookset.Precise)), // Shallows Sot
+    (43670, new(43850, [], FishTug.Strong, FishHookset.Powerful)), // Ghostfish
+    (43671, new(43859, [], FishTug.Strong, FishHookset.Powerful)), // Permit
+    (43672, new(43850, [], FishTug.Strong, FishHookset.Powerful)), // Floating Fife
+    (43673, new(43850, [], FishTug.Strong, FishHookset.Powerful)), // Blue Purse
+    (43674, new(43850, [], FishTug.Strong, FishHookset.Powerful)), // Goldfin Cavalli
+    (43675, new(29717, [], FishTug.Weak, FishHookset.Precise)), // Sea Alpaca
+    (43676, new(29717, [], FishTug.Weak, FishHookset.Precise)), // Marbled Hatchetfish
+    (43677, new(29717, [], FishTug.Weak, FishHookset.Precise)), // Starsnipper
+    (43678, new(43851, [], FishTug.Strong, FishHookset.Powerful)), // Urqotrout
+    (43679, new(43851, [], FishTug.Strong, FishHookset.Powerful)), // Yok Huy Stonecutter
+    (43680, new(43851, [], FishTug.Weak, FishHookset.Precise)), // Chirwagur Loach
+    (43681, new(43851, [], FishTug.Strong, FishHookset.Powerful)), // Alright Alright Alright
+    (43682, new(43851, [], FishTug.Strong, FishHookset.Powerful)), // Zorlortor
+    (43683, new(43851, [], FishTug.Strong, FishHookset.Powerful)), // Shooting Starscale
+    (43684, new(43852, [], FishTug.Weak, FishHookset.Precise)), // First Feastfish
+    (43685, new(43858, [], FishTug.Weak, FishHookset.Precise, Lure: FishLure.Modest, TimeStart: 1200, TimeEnd: 1440)), // Urqofrog
+    (43686, new(43852, [], FishTug.Weak, FishHookset.Precise)), // Zeh Tortoh
+    (43687, new(43852, [], FishTug.Strong, FishHookset.Powerful)), // Morsel Trout
+    (43688, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Deepwarden
+    (43689, new(43852, [], FishTug.Weak, FishHookset.Precise)), // Kozama'uka Skipper
+    (43690, new(43852, [], FishTug.Strong, FishHookset.Powerful)), // Bopo'u Sleeper
+    (43691, new(43849, [], FishTug.Weak, FishHookset.Precise)), // Poison Dyefrog
+    (43692, new(43849, [43691], FishTug.Strong, FishHookset.Powerful)), // Pleated Matamata
+    (43693, new(43849, [43691], FishTug.Strong, FishHookset.Powerful)), // Uyuy Xage
+    (43694, new(43852, [], FishTug.Strong, FishHookset.Powerful)), // Plattershell
+    (43695, new(43849, [], FishTug.Strong, FishHookset.Powerful)), // Candiru
+    (43696, new(43849, [], FishTug.Strong, FishHookset.Powerful)), // Trahira
+    (43697, new(43855, [], FishTug.Strong, FishHookset.Powerful)), // Driftwood Catfish
+    (43698, new(43849, [], FishTug.Weak, FishHookset.Precise)), // Oho Hunu
+    (43699, new(43849, [], FishTug.Strong, FishHookset.Powerful)), // Bronze Pleco
+    (43700, new(43849, [], FishTug.Strong, FishHookset.Powerful)), // Crenicichla
+    (43701, new(43849, [], FishTug.Strong, FishHookset.Powerful)), // Hunu Peacock Bass
+    (43702, new(43852, [], FishTug.Strong, FishHookset.Powerful)), // Pelubane
+    (43703, new(43852, [], FishTug.Strong, FishHookset.Powerful)), // Giant Trahira
+    (43704, new(43852, [], FishTug.Weak, FishHookset.Precise)), // Ku'uxage Bitterling
+    (43705, new(43852, [], FishTug.Weak, FishHookset.Precise)), // Tonguesnatcher
+    (43706, new(43852, [], FishTug.Strong, FishHookset.Powerful)), // Corn Dace
+    (43707, new(43852, [], FishTug.Strong, FishHookset.Powerful)), // Ka Puyhu
+    (43708, new(43849, [], FishTug.Weak, FishHookset.Precise)), // Ligaka Guppy
+    (43709, new(43849, [], FishTug.Weak, FishHookset.Precise)), // Dumplingfish
+    (43710, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Banded Candiru
+    (43711, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Oxydoras
+    (43712, new(43855, [], FishTug.Strong, FishHookset.Powerful)), // Spotted Stingray
+    (43713, new(43849, [43709], FishTug.Strong, FishHookset.Powerful, TimeStart: 720, TimeEnd: 780)), // Yellow Peacock Bass
+    (43714, new(43855, [], FishTug.Strong, FishHookset.Powerful)), // Shovelnose Catfish
+    (43715, new(43849, [], FishTug.Weak, FishHookset.Precise)), // Shimmering Shadow
+    (43716, new(43849, [], FishTug.Weak, FishHookset.Precise)), // Ut'ohmu Dawnfish
+    (43717, new(43855, [], FishTug.Strong, FishHookset.Powerful)), // Belonesox
+    (43718, new(43855, [], FishTug.Strong, FishHookset.Powerful)), // Xd'aa Talat Cichlid
+    (43719, new(43855, [], FishTug.Strong, FishHookset.Powerful)), // Iq Br'aax Sailfin
+    (43720, new(43855, [], FishTug.Strong, FishHookset.Powerful)), // Hunmu Ob
+    (43721, new(43855, [], FishTug.Strong, FishHookset.Powerful)), // Apoda
+    (43722, new(43855, [], FishTug.Strong, FishHookset.Powerful)), // Mirror Carp
+    (43723, new(43849, [], FishTug.Weak, FishHookset.Precise)), // Tsoly Mu
+    (43724, new(43849, [], FishTug.Weak, FishHookset.Precise)), // Iq Rrax Leaffish
+    (43725, new(43852, [], FishTug.Strong, FishHookset.Powerful)), // Archmatron Angelfish
+    (43726, new(43852, [], FishTug.Strong, FishHookset.Powerful)), // Yak T'el Salamander
+    (43727, new(43855, [], FishTug.Strong, FishHookset.Powerful)), // Shadowtongue
+    (43728, new(43849, [], FishTug.Weak, FishHookset.Precise)), // Cloud-eye Carp
+    (43729, new(43852, [], FishTug.Weak, FishHookset.Precise)), // Xobr'it Lobster
+    (43730, new(43849, [43728], FishTug.Strong, FishHookset.Powerful)), // Sunbright Axolotl
+    (43731, new(43849, [43728], FishTug.Strong, FishHookset.Powerful, TimeStart: 0, TimeEnd: 120)), // Horned Frog
+    (43732, new(43852, [], FishTug.Weak, FishHookset.Precise)), // Mudfish
+    (43733, new(43855, [], FishTug.Weak, FishHookset.Precise)), // Turali Beaded Lizard
+    (43734, new(43852, [], FishTug.Strong, FishHookset.Powerful)), // Yak T'el Catfish
+    (43735, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Ankledeep Catfish
+    (43736, new(43852, [], FishTug.Weak, FishHookset.Precise)), // Checkered Cichlid
+    (43737, new(43852, [], FishTug.Strong, FishHookset.Powerful)), // Moxutural Gar
+    (43738, new(43852, [], FishTug.Weak, FishHookset.Precise)), // Variatus
+    (43739, new(43855, [], FishTug.Strong, FishHookset.Powerful)), // Welkin Catfish
+    (43740, new(43858, [], FishTug.Strong, FishHookset.Powerful)), // Flawless Saucer
+    (43741, new(29717, [], FishTug.Weak, FishHookset.Precise)), // Glittergill
+    (43742, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Twig Catfish
+    (43743, new(43858, [], FishTug.Weak, FishHookset.Precise)), // Blind Brotula
+    (43744, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Yak T'el Caiman
+    (43745, new(43850, [], FishTug.Weak, FishHookset.Precise)), // Ut'ohmu Tiika
+    (43746, new(43850, [], FishTug.Weak, FishHookset.Precise)), // Sharknose Goby
+    (43747, new(43850, [43746], FishTug.Strong, FishHookset.Powerful)), // Yak T'el Crab
+    (43748, new(43850, [], FishTug.Strong, FishHookset.Powerful)), // Xty'iinbek Sleeper
+    (43749, new(43850, [43746, 43747], FishTug.Strong, FishHookset.Powerful, TimeStart: 1080, TimeEnd: 1200)), // Chain Shark
+    (43750, new(43855, [], FishTug.Weak, FishHookset.Precise)), // Bonytail Chub
+    (43751, new(43855, [], FishTug.Strong, FishHookset.Powerful)), // Niikwerepi Trout
+    (43752, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Pyariyoanaan Cichlid
+    (43753, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Shaaloani Salmon
+    (43754, new(43855, [], FishTug.Strong, FishHookset.Powerful)), // Trailtrout
+    (43755, new(43855, [], FishTug.Strong, FishHookset.Powerful)), // Toari Sucker
+    (43756, new(43855, [], FishTug.Strong, FishHookset.Powerful)), // Turali Paddlefish
+    (43757, new(43857, [], FishTug.Weak, FishHookset.Precise)), // Zorgor Core
+    (43758, new(43853, [], FishTug.Weak, FishHookset.Precise)), // Cloudribbon
+    (43759, new(43853, [], FishTug.Strong, FishHookset.Powerful)), // Zorgor Scorpion
+    (43760, new(43853, [], FishTug.Strong, FishHookset.Powerful)), // Vagrant Cascade
+    (43761, new(43853, [], FishTug.Strong, FishHookset.Powerful, Lure: FishLure.Ambitious)), // Zorgor Condor
+    (43762, new(43857, [], FishTug.Weak, FishHookset.Precise, Lure: FishLure.Modest)), // Cloud Wasp
+    (43763, new(43857, [], FishTug.Weak, FishHookset.Precise)), // Azure Glider
+    (43764, new(43857, [], FishTug.Strong, FishHookset.Powerful)), // Hellsnow Shark
+    (43765, new(29717, [], FishTug.Weak, FishHookset.Precise)), // Heritage Loach
+    (43766, new(29717, [], FishTug.Weak, FishHookset.Precise)), // Outskirts Sniffer
+    (43767, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Pumpkin Perch
+    (43768, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Tiger Muskellunge
+    (43769, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Moon Croppie
+    (43770, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Driftdowns Trout
+    (43771, new(43855, [], FishTug.Weak, FishHookset.Precise)), // Electrobetta
+    (43772, new(43855, [], FishTug.Weak, FishHookset.Precise)), // Thundering Redbelly
+    (43773, new(43855, [], FishTug.Strong, FishHookset.Powerful)), // Yyasulani Bowfin
+    (43774, new(43855, [], FishTug.Strong, FishHookset.Powerful)), // Crackling Flounder
+    (43775, new(43858, [], FishTug.Strong, FishHookset.Powerful, Lure: FishLure.Ambitious)), // Goldgrouper
+    (43776, new(29717, [], FishTug.Weak, FishHookset.Precise)), // Everkeep Yabby
+    (43777, new(29717, [], FishTug.Weak, FishHookset.Precise)), // Stickleback
+    (43778, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Custodian Carp
+    (43779, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Mosaic Loach
+    (43780, new(29717, [], FishTug.Weak, FishHookset.Precise)), // Rosebud Frog
+    (43781, new(29717, [], FishTug.Weak, FishHookset.Precise)), // Knight Goby
+    (43782, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Windspath Eel
+    (43783, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Harlequin Lancer
+    (43784, new(29717, [], FishTug.Strong, FishHookset.Powerful, Lure: FishLure.Ambitious)), // Cleyran Carp
+    (43785, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Giant Snakehead
+    (43786, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Datnioides
+    (43787, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Neo Arowana
+    (43788, new(29717, [], FishTug.Weak, FishHookset.Precise)), // Canal Bream
+    (43789, new(29717, [], FishTug.Weak, FishHookset.Precise)), // Iris Wrasse
+    (43790, new(43859, [], FishTug.Strong, FishHookset.Powerful)), // Canal Drum
+    (43791, new(43859, [], FishTug.Strong, FishHookset.Powerful)), // Butterfly Ray
+    (43792, new(43859, [], FishTug.Strong, FishHookset.Powerful)), // Hydro Louvar
+    (43793, new(43856, [], FishTug.Weak, FishHookset.Precise, Snagging: true)), // Devotion Clam
+    (43794, new(43859, [], FishTug.Strong, FishHookset.Powerful)), // Forgotten One
+    (43795, new(43859, [], FishTug.Strong, FishHookset.Powerful, Lure: FishLure.Ambitious, Weathers: [3, 4])), // Copper Shark
+    (43796, new(29717, [], FishTug.Weak, FishHookset.Precise)), // Golden Day
+    (43797, new(29717, [], FishTug.Weak, FishHookset.Precise)), // Starglass Gibel
+    (43798, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Scarlet Queen
+    (43799, new(29717, [], FishTug.Strong, FishHookset.Powerful)), // Ultimoat Carp
+    // ──────────────────── sem missao Cosmic — 7.1 ────────────────────
+    (44339, new(43858, [], FishTug.Legendary, FishHookset.Precise, Weathers: [4])), // Icuvlo's Barter
+    (44340, new(43854, [], FishTug.Legendary, FishHookset.Precise, Lure: FishLure.Modest, TimeStart: 720, TimeEnd: 840)), // Moongripper
+    (44341, new(43858, [], FishTug.Legendary, FishHookset.Powerful, TimeStart: 960, TimeEnd: 1200, Weathers: [3, 4])), // Cazuela Crab
+    (44342, new(43850, [43746, 43747], FishTug.Legendary, FishHookset.Powerful, TimeStart: 1200, TimeEnd: 1440)), // Stardust Sleeper
+    (44343, new(43858, [], FishTug.Legendary, FishHookset.Powerful, Weathers: [1])), // Ilyon Asoh Cichlid
+    (44344, new(43858, [], FishTug.Legendary, FishHookset.Powerful, TimeStart: 0, TimeEnd: 240, Weathers: [2])), // Pixel Loach
+    (44345, new(43858, [], FishTug.Legendary, FishHookset.Powerful, TimeStart: 240, TimeEnd: 480, Weathers: [1, 2])), // Hwittayoanaan Cichlid
+    (44346, new(43858, [], FishTug.Legendary, FishHookset.Powerful, Lure: FishLure.Ambitious, TimeStart: 540, TimeEnd: 660)), // Thunderswift Trout
+    (44347, new(43853, [], FishTug.Strong, FishHookset.Powerful)), // Cloudsail
+    (44334, new(28634, [], FishTug.Strong, FishHookset.Powerful)), // Oily Ropefish
+    (44336, new(28634, [], FishTug.Strong, FishHookset.Powerful)), // Yak Awak Core / Inktopus
+    (44337, new(28634, [], FishTug.Weak, FishHookset.Precise)), // Honeycomb Sponge
+    (44338, new(28634, [], FishTug.Weak, FishHookset.Precise)), // Cenote Oyster
+    (44335, new(28634, [], FishTug.Weak, FishHookset.Precise)), // Yak Awak Core
+    // ──────────────────── sem missao Cosmic — 7.2 ────────────────────
+    (47988, new(43859, [], FishTug.Legendary, FishHookset.Powerful, TimeStart: 300, TimeEnd: 420)), // Cabinkeep Permit
+    (47989, new(43849, [43691], FishTug.Legendary, FishHookset.Powerful, TimeStart: 720, TimeEnd: 840, Weathers: [1])), // Muttering Matamata
+    (47990, new(43858, [], FishTug.Legendary, FishHookset.Powerful, TimeStart: 0, TimeEnd: 240, Weathers: [3], PreviousWeathers: [2])), // Riverlong Candiru
+    (47991, new(43858, [], FishTug.Legendary, FishHookset.Powerful, TimeStart: 600, TimeEnd: 720)), // Deep Canopy
+    (47992, new(43858, [], FishTug.Legendary, FishHookset.Powerful, Weathers: [3, 4])), // Awaksbane Apoda
+    (47993, new(43855, [43751], FishTug.Legendary, FishHookset.Powerful, TimeStart: 1200, TimeEnd: 1440, Weathers: [11], PreviousWeathers: [2])), // Ttokatoa
+    (47994, new(43858, [], FishTug.Legendary, FishHookset.Powerful, Weathers: [7])), // Thunderous Flounder
+    (47995, new(43858, [], FishTug.Legendary, FishHookset.Powerful, Lure: FishLure.Ambitious, TimeStart: 960, TimeEnd: 1080, Weathers: [2])), // Harlequin Queen
+    // ──────────────────── sem missao Cosmic — 7.3 ────────────────────
+    (46188, new(43858, [], FishTug.Strong, FishHookset.Powerful)), // Goldentail
+    (46189, new(43858, [], FishTug.Legendary, FishHookset.Powerful, TimeStart: 720, TimeEnd: 960, Weathers: [4], PreviousWeathers: [2])), // Prime Adjudicator
+    (46190, new(43858, [], FishTug.Legendary, FishHookset.Powerful, Lure: FishLure.Ambitious, TimeStart: 360, TimeEnd: 480, Weathers: [7])), // Crenicichla Miyaka
+    (46191, new(43858, [], FishTug.Legendary, FishHookset.Powerful, TimeStart: 960, TimeEnd: 1080, Weathers: [7])), // Iron Shadowtongue
+    (46192, new(43849, [43728], FishTug.Legendary, FishHookset.Powerful, TimeStart: 0, TimeEnd: 240, Weathers: [3], PreviousWeathers: [2])), // Lotl-in-waiting
+    (46193, new(43857, [], FishTug.Legendary, FishHookset.Precise, TimeStart: 1080, TimeEnd: 1440, Weathers: [6], PreviousWeathers: [1, 2])), // Azure Diver
+    (46194, new(43858, [], FishTug.Legendary, FishHookset.Powerful, TimeStart: 1200, TimeEnd: 1440, Weathers: [10])), // Sprouting Perch
+    (46195, new(43858, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(43781, 3)], TimeStart: 240, TimeEnd: 360, Weathers: [7])), // Gigagiant Snakehead
+    (46196, new(43859, [], FishTug.Legendary, FishHookset.Powerful, TimeStart: 480, TimeEnd: 720, Weathers: [2], PreviousWeathers: [7])), // Gondola Louvar
+    (46249, new(43858, [], FishTug.Strong, FishHookset.Powerful)), // Purple Palate
+    (46779, new(43857, [], FishTug.Legendary, FishHookset.Powerful)), // Sunray Ray
+    // ──────────────────── sem missao Cosmic — 7.4 ────────────────────
+    (49794, new(43859, [], FishTug.Legendary, FishHookset.Powerful, TimeStart: 960, TimeEnd: 1080, Weathers: [7], PreviousWeathers: [3])), // Purse of Riches
+    (49795, new(43849, [43701], FishTug.Legendary, FishHookset.Powerful, TimeStart: 480, TimeEnd: 720, Weathers: [7], PreviousWeathers: [3])), // Punutiy Pain
+    (49796, new(43858, [], FishTug.Legendary, FishHookset.Powerful, TimeStart: 240, TimeEnd: 360, Weathers: [7])), // Shuckfin Dace
+    (49797, new(43858, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(43735, 3)], TimeStart: 0, TimeEnd: 120, Weathers: [4])), // Shin Snuffler
+    (49798, new(43852, [43736], FishTug.Legendary, FishHookset.Powerful, TimeStart: 1200, TimeEnd: 1320, Weathers: [7])), // Moxutural Greatgar
+    (49799, new(43855, [], FishTug.Legendary, FishHookset.Powerful, TimeStart: 720, TimeEnd: 960, Weathers: [2], PreviousWeathers: [4])), // Heirloom Goldgrouper
+    (49800, new(43858, [], FishTug.Legendary, FishHookset.Powerful, Lure: FishLure.Ambitious, TimeStart: 120, TimeEnd: 240, Weathers: [7], PreviousWeathers: [4])), // Datnioides Aeroplanos
+    (49801, new(43858, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(43796, 3), (43798, 3)], TimeStart: 1320, TimeEnd: 1440, Weathers: [3], PreviousWeathers: [7])), // Esperance Carp
+    // ──────────────────── sem missao Cosmic — 7.5 ────────────────────
+    (51999, new(43854, [], FishTug.Legendary, FishHookset.Powerful, Lure: FishLure.Ambitious, TimeStart: 0, TimeEnd: 120, Weathers: [15], PreviousWeathers: [3])), // Ole Ole Ole
+    (52000, new(43849, [43709], FishTug.Legendary, FishHookset.Powerful, TimeStart: 780, TimeEnd: 900, Weathers: [4], PreviousWeathers: [3])), // Iron Oxydoras
+    (52001, new(43855, [], FishTug.Legendary, FishHookset.Powerful, TimeStart: 240, TimeEnd: 360, Weathers: [3], PreviousWeathers: [7])), // Excavator Catfish
+    (52002, new(43858, [43740], FishTug.Legendary, FishHookset.Powerful, TimeStart: 960, TimeEnd: 1260, Weathers: [7], PreviousWeathers: [1])), // Moonmarking Saucer
+    (52003, new(43858, [], FishTug.Legendary, FishHookset.Powerful, TimeStart: 960, TimeEnd: 1080, Weathers: [4], PreviousWeathers: [7])), // Autarch's Supper
+    (52004, new(43858, [43743], FishTug.Legendary, FishHookset.Powerful, TimeStart: 960, TimeEnd: 1080, Weathers: [1], PreviousWeathers: [4])), // Bitterbark Caiman
+    (52005, new(43857, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(43760, 3)], TimeStart: 360, TimeEnd: 480, Weathers: [3], PreviousWeathers: [6])), // Vagrant Keeper
+    (52006, new(43859, [], FishTug.Legendary, FishHookset.Powerful, TimeStart: 480, TimeEnd: 780, Weathers: [4], PreviousWeathers: [3])), // Shined Copper Shark
+    (52007, new(43858, [], FishTug.Legendary, FishHookset.Precise, Lure: FishLure.Modest, TimeStart: 900, TimeEnd: 960, Weathers: [5], PreviousWeathers: [4])), // Ner Lar Dor
+    (52008, new(43855, [43697], FishTug.Legendary, FishHookset.Powerful, Predators: [(43697, 6)], TimeStart: 780, TimeEnd: 900, Weathers: [8], PreviousWeathers: [3])), // Xehabopo'u
+    (52009, new(43858, [43740], FishTug.Legendary, FishHookset.Powerful, Predators: [(52002, 1), (43740, 3)], TimeStart: 960, TimeEnd: 1260, Weathers: [7], PreviousWeathers: [1])), // Skyfrond
+    (52010, new(43855, [43751, 47993], FishTug.Legendary, FishHookset.Powerful, TimeStart: 1320, TimeEnd: 1440, Weathers: [11], PreviousWeathers: [2])), // Rroneek Bichir
+    (52297, new(43858, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(43775, 1)], TimeStart: 120, TimeEnd: 240, Weathers: [50], PreviousWeathers: [10])), // Great Ball of Lightning
+    (52011, new(43859, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(52006, 1), (43795, 2)], TimeStart: 480, TimeEnd: 780, Weathers: [4], PreviousWeathers: [3])), // Triple Threat
+    (52012, new(28634, [], FishTug.Strong, FishHookset.Powerful)), // Pote'uka
+    (52013, new(28634, [], FishTug.Weak, FishHookset.Precise)), // Harbor Cloud
+    (52014, new(28634, [], FishTug.Weak, FishHookset.Precise)), // Iq Ebaji
+    (52015, new(28634, [], FishTug.Strong, FishHookset.Powerful)), // Yowekwa Inkhead
+    (52016, new(28634, [], FishTug.Strong, FishHookset.Powerful)), // Burst Lungfish
+    (51209, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 3)), // First Mate's Finger
+    (51210, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, Weathers: [1, 2, 3, 4])), // Specterfish
+    (51211, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Rhotano Permit
+    (51212, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Rhotano Dahlia
+    (51213, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, Weathers: [1, 2, 3, 4, 7])), // Lodesmate's Pen
+    (51214, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, Weathers: [1, 2, 7, 8])), // Rhotano Roosterfish
+    (51215, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 3)), // Rhotanosaurus
+    (51216, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Royal Handmaiden
+    (51217, new(29714, [], FishTug.Legendary, FishHookset.Precise, Weathers: [2, 3, 4, 7, 8])), // Spectral Starfish
+    (51218, new(29714, [], FishTug.Legendary, FishHookset.Precise, Predators: [(51212, 3)])), // Frolicsome Fish
+    (51219, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Captain's Finger
+    (51220, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Bright Red Coral
+    (51221, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Royal Favorite
+    (51222, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Pirate's Purse
+    (51223, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Captain's Pen
+    (51224, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 3)), // Tylosaurus
+    (51225, new(29715, [51223], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Cieldalaes Roosterfish
+    (51226, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 4)), // Renegade Rhotanosaurus
+    (51227, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Red Boarfish
+    (51228, new(29715, [51223, 51225], FishTug.Legendary, FishHookset.Powerful, Predators: [(51225, 2)])), // Akupara
+    (51229, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 3)), // Red Mantis
+    (51230, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Datli Gwl
+    (51231, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2, Weathers: [1, 2, 3, 4])), // Agama's Strand
+    (51232, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2, Weathers: [1, 2, 3, 4, 7])), // Palaka's Blade
+    (51233, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, Weathers: [1, 2, 7, 8])), // Parjanya Wrasse
+    (51234, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 3)), // Simolestes
+    (51235, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 3)), // Thavnasaurus
+    (51237, new(29715, [], FishTug.Legendary, FishHookset.Powerful, Weathers: [2, 3, 4, 7, 8])), // Spectral Grouper
+    (51238, new(29715, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(51229, 3)])), // Silkfin
+    (51239, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 3)), // Great Red Mantis
+    (51240, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Guzel Gwl
+    (51241, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Darpana
+    (51242, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Silverdart
+    (51243, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 3)), // Satrapsaurus
+    (51244, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Tiger Mantis
+    (51245, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 2)), // Mehi-mahi
+    (51246, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 4)), // Pliosaurus
+    (51247, new(2591, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(51243, 3)])), // Manasvin
+    (51687, new(0, [], FishTug.Weak, FishHookset.Precise)), // Junior Jinbei — isca desconhecida na fonte GB
     ];
 }

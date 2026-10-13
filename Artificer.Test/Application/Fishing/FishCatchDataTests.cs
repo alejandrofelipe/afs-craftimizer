@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Artificer.Application.Fishing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -7,10 +8,24 @@ namespace Artificer.Test.Application.Fishing;
 [TestClass]
 public sealed class FishCatchDataTests
 {
-    [TestMethod]
-    public void Entries_CoverCosmicMissionFish() // piso: Sinus tinha ~90 missões (451–544), Oizys ~50 (1650–1699)
-        => Assert.IsTrue(FishCatchData.Entries.Count >= 60,
-            $"Esperado >= 60 peixes cosmic, obtido {FishCatchData.Entries.Count}");
+    // Rotas de mooch alternativas declaradas explicitamente no GatherBuddy: o elo é pescado por outro caminho
+    // do que o da própria entry (8761 Ninja Betta: Assassin Betta via Ala Mhigan Fighting Fish em vez de Silverfish;
+    // 12784 Manasail: Rudderfish via Sky Faerie em vez de isca direta). O invariante de prefixo não se aplica.
+    private static readonly HashSet<uint> AlternativeMoochRoutes = [8761, 12784];
+
+    [DataTestMethod]
+    [DataRow("ARR", 299)]
+    [DataRow("HW", 190)]
+    [DataRow("SB", 208)]
+    [DataRow("ShB", 391)]
+    [DataRow("EW", 266)]
+    [DataRow("DT", 973)]
+    public void Sources_HaveExpectedCoverage(string expansion, int floor)
+    {
+        var source = FishCatchData.Sources.FirstOrDefault(s => s.Expansion == expansion);
+        Assert.IsNotNull(source.Data, $"Fonte {expansion} ausente");
+        Assert.IsTrue(source.Data.Length >= floor, $"{expansion}: {source.Data.Length} < {floor}");
+    }
 
     [TestMethod]
     public void EveryEntry_HasDefinedMechanics() // BaitItemId 0 = sentinela "isca desconhecida" (decisão 2026-08-31)
@@ -53,6 +68,8 @@ public sealed class FishCatchDataTests
         // e a cadeia própria de cada elo seguinte deve ser exatamente o prefixo anterior.
         foreach (var (id, e) in FishCatchData.Entries)
         {
+            if (AlternativeMoochRoutes.Contains(id))
+                continue;
             for (var i = 0; i < e.MoochChain.Length; i++)
             {
                 Assert.IsTrue(FishCatchData.Entries.TryGetValue(e.MoochChain[i], out var link),
