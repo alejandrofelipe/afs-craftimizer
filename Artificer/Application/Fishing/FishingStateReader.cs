@@ -10,9 +10,8 @@ public sealed unsafe class FishingStateReader
 {
     private static HashSet<uint>? _intuitionStatusIds;
 
-    private readonly Dictionary<uint, int> _baseline = new();
-    private readonly Dictionary<uint, int> _current = new();
-    private readonly List<uint> _tracked = [];
+    // Acumula só aumentos de inventário: mooch/venda/turn-in (quedas) não desfazem capturas.
+    private readonly PredatorCatchCounter _counter = new();
     private uint _lastNonZeroSpotId;
 
     public uint EquippedBait { get; private set; }
@@ -69,30 +68,20 @@ public sealed unsafe class FishingStateReader
         }
         IntuitionActive = intuition;
 
-        _tracked.Clear();
-        foreach (var id in trackedPredatorIds)
-            _tracked.Add(id);
+        if (reset)
+            _counter.Reset();
+
+        // Sem InventoryManager (ex.: carregamento) não observa: evita falsos aumentos de 0 → N.
+        if (InventoryManager.Instance() == null)
+            return;
 
         // Poucos ids: relê todo frame (o inventário pode atualizar depois do contador de capturas).
-        _current.Clear();
-        foreach (var id in _tracked)
-            _current[id] = GetFishCount(id);
-
-        if (reset)
-        {
-            _baseline.Clear();
-            foreach (var (id, count) in _current)
-                _baseline[id] = count;
-        }
-        else
-        {
-            foreach (var (id, count) in _current)
-                _baseline.TryAdd(id, count);
-        }
+        foreach (var id in trackedPredatorIds)
+            _counter.Observe(id, GetFishCount(id));
     }
 
     public PredatorStatus[] GetPredatorProgress((uint FishId, int Count)[] required)
-        => PredatorProgress.Compute(_baseline, _current, required);
+        => PredatorProgress.Compute(_counter.Caught, required);
 
     private static HashSet<uint> ResolveIntuitionStatusIds()
     {
