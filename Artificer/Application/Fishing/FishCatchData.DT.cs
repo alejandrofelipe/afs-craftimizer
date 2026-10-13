@@ -7,9 +7,9 @@ using System.Collections.Generic;
 
 namespace Artificer.Application.Fishing;
 
-public static partial class CosmicFishCatchData
+public static partial class FishCatchData
 {
-    private static partial Dictionary<uint, FishCatchInfo> BuildEntries() => new()
+    private static Dictionary<uint, FishCatchInfo> EntriesDT() => new()
     {
     // ──────────────────── Sinus Ardorum (7.2x, missoes 451-544) ────────────────────
     [45693] = new(45947, [], FishTug.Weak, FishHookset.Precise), // Astacus Lamentorum (mission 451)

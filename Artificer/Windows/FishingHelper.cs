@@ -107,7 +107,7 @@ public sealed unsafe class FishingHelper : Window, IDisposable
                 ImGui.TextUnformatted($"x{fish.Quantity}");
         }
 
-        if (!CosmicFishCatchData.Entries.TryGetValue(fish.ItemId, out var info))
+        if (!FishCatchData.Entries.TryGetValue(fish.ItemId, out var info))
         {
             ImGuiUtils.DrawBadgePill("sem dados de captura", Colors.ConditionGood);
             return;
@@ -129,7 +129,7 @@ public sealed unsafe class FishingHelper : Window, IDisposable
             _                 => Colors.ConditionNormal,
         };
         using (ImRaii.PushColor(ImGuiCol.Text, tugColor))
-            ImGui.TextUnformatted($"({CosmicFishFormat.TugText(info.Tug)})");
+            ImGui.TextUnformatted($"({FishCatchFormat.TugText(info.Tug)})");
         ImGuiUtils.HoveredTooltip($"{info.Tug} bite");
         // FishHookset.Unknown (sentinela, 3 peixes) → NÃO desenhar a pill de hookset.
         if (info.Hookset != FishHookset.Unknown)
@@ -142,7 +142,7 @@ public sealed unsafe class FishingHelper : Window, IDisposable
                 _                    => Colors.ConditionNormal,
             };
             ImGui.SameLine();
-            ImGuiUtils.DrawBadgePill(CosmicFishFormat.HooksetName(info.Hookset), hooksetColor);
+            ImGuiUtils.DrawBadgePill(FishCatchFormat.HooksetName(info.Hookset), hooksetColor);
         }
 
         // MultiHook real na fonte vai de 1 a 5 (decisão 2026-08-31): badge genérica, só quando >= 2.
