@@ -5,9 +5,11 @@ namespace Artificer.Application.Fishing;
 
 public static class FishingSpots
 {
-    // Calibração (risco da spec): se in-game o raio não bater, trocar para false
-    // → "ponto mais próximo do território" sem checar raio.
-    private const bool RequireWithinRadius = true;
+    // FishingSpot.Radius bruto NÃO está em pixels de marcador: raio em espaço de marcador = Radius / 7
+    // (mesmo divisor do GatherBuddy; sem fator de SizeFactor). Calibrado offline com o sheet real
+    // (307 pontos, 828 pares no mesmo território): 6.76 é o menor divisor sem sobreposição entre
+    // círculos e 7 é o menor valor redondo com 0 pares sobrepostos (bruto: 98% dos vizinhos se sobrepõem).
+    private const float RadiusDivisor = 7f;
 
     // Main/framework thread only (estado estático mutável não é thread-safe).
     private static HashSet<uint>? _oceanSpotIds;
@@ -28,7 +30,7 @@ public static class FishingSpots
 
         var mx = FishingSpotLocator.WorldToMarker(worldX, _offsetX, _sizeFactor);
         var mz = FishingSpotLocator.WorldToMarker(worldZ, _offsetZ, _sizeFactor);
-        return FishingSpotLocator.FindNearest(_spots, mx, mz, RequireWithinRadius);
+        return FishingSpotLocator.FindNearest(_spots, mx, mz);
     }
 
     private static HashSet<uint> OceanSpotIds()
@@ -72,7 +74,7 @@ public static class FishingSpots
             if (fish.Count == 0)
                 continue;
             var name = row.PlaceName.ValueNullable?.Name.ExtractText() ?? $"Spot {row.RowId}";
-            _spots.Add(new FishingSpotInfo(row.RowId, name, row.X, row.Z, row.Radius, fish.ToArray()));
+            _spots.Add(new FishingSpotInfo(row.RowId, name, row.X, row.Z, row.Radius / RadiusDivisor, fish.ToArray()));
         }
     }
 }
