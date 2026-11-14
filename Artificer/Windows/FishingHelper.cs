@@ -3,6 +3,7 @@ using Artificer.Plugin;
 using Artificer.Utils;
 using Dalamud.Interface;
 using Dalamud.Interface.Windowing;
+using FFXIVClientStructs.FFXIV.Client.Game.Event;
 using FFXIVClientStructs.FFXIV.Client.Game.WKS;
 using Dalamud.Bindings.ImGui;
 using System;
@@ -15,6 +16,7 @@ public sealed unsafe partial class FishingHelper : Window, IDisposable
 {
     private readonly global::Artificer.Plugin.Plugin _plugin;
     private readonly FishingStateReader _state = new();
+    private readonly FishingSpotTracker _spotTracker = new();
     private CosmicFishingMission? _mission;
     private FishingSpotInfo? _spot;
     private uint _lastNonZeroSpotId;
@@ -83,16 +85,16 @@ public sealed unsafe partial class FishingHelper : Window, IDisposable
             }
         }
 
-        _spot = config.EnableFishingSpotHelper
-            ? FishingSpots.Current((ushort)Service.ClientState.TerritoryType, player.Position.X, player.Position.Z)
-            : null;
+        // Spot = o confirmado pelo último cast (LogMessage), visível só enquanto o jogo está em estado de pesca.
+        var castSpot = _spotTracker.Current((ushort)Service.ClientState.TerritoryType);
+        _spot = config.EnableFishingSpotHelper && IsFishing() ? castSpot : null;
         var spotId = _spot?.RowId ?? 0;
 
         if (_mission == null && _spot == null)
             return false;
 
         // Latch do auto-open: só troca para OUTRO spot não-zero ou nova missão; transições de/para 0 não disparam
-        // (sem reabrir headers fechados pelo usuário ao oscilar na borda do raio).
+        // (sem reabrir headers fechados pelo usuário ao guardar a vara e voltar a pescar no mesmo ponto).
         if (spotId != 0)
         {
             if (spotId != _lastNonZeroSpotId)
@@ -111,6 +113,15 @@ public sealed unsafe partial class FishingHelper : Window, IDisposable
 
         _state.Update(spotId, _trackedPredators);
         return true;
+    }
+
+    private static bool IsFishing()
+    {
+        var framework = EventFramework.Instance();
+        if (framework == null)
+            return false;
+        var handler = framework->EventHandlerModule.FishingEventHandler;
+        return handler != null && handler->State != FishingState.None;
     }
 
     // Recalculado só quando (spot, missão) muda: lista ordenada de peixes do spot e predadores rastreados.
@@ -146,5 +157,9 @@ public sealed unsafe partial class FishingHelper : Window, IDisposable
     public override void PreDraw()  { base.PreDraw(); Theme.Push(); }
     public override void PostDraw() { Theme.Pop(); base.PostDraw(); }
 
-    public void Dispose() => _plugin.WindowSystem.RemoveWindow(this);
+    public void Dispose()
+    {
+        _spotTracker.Dispose();
+        _plugin.WindowSystem.RemoveWindow(this);
+    }
 }

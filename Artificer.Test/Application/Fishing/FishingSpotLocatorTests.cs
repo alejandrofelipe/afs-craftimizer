@@ -37,6 +37,24 @@ public sealed class FishingSpotLocatorTests
     public void FindNearest_OutsideRadius_WithoutRadiusRequirement_ReturnsClosest()
         => Assert.AreEqual(2u, FishingSpotLocator.FindNearest([Spot(1, 0, 0, 5), Spot(2, 500, 500, 5)], 400, 400, requireWithinRadius: false)?.RowId);
 
+    private static FishingSpotInfo Placed(uint id, uint placeNameId) => new(id, $"S{id}", 0, 0, 1, [], placeNameId);
+
+    [TestMethod]
+    public void FindByPlaceName_SingleMatch_ReturnsSpot()
+        => Assert.AreEqual(2u, FishingSpotLocator.FindByPlaceName([Placed(1, 10), Placed(2, 20)], 20)?.RowId);
+
+    [TestMethod]
+    public void FindByPlaceName_NoMatch_ReturnsNull()
+        => Assert.IsNull(FishingSpotLocator.FindByPlaceName([Placed(1, 10)], 99));
+
+    [TestMethod]
+    public void FindByPlaceName_Ambiguous_ReturnsNull()
+        => Assert.IsNull(FishingSpotLocator.FindByPlaceName([Placed(1, 10), Placed(2, 10)], 10));
+
+    [TestMethod]
+    public void FindByPlaceName_ZeroId_ReturnsNull()
+        => Assert.IsNull(FishingSpotLocator.FindByPlaceName([Placed(1, 0)], 0));
+
     [TestMethod]
     public void FindNearest_OverlappingSpots_PrefersSmallestDistanceOverRadius()
     {

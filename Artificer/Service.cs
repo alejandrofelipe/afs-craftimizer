@@ -30,6 +30,7 @@ public sealed class Service
     [PluginService] public static IGameInteropProvider GameInteropProvider { get; private set; }
     [PluginService] public static INotificationManager NotificationManager { get; private set; }
     [PluginService] public static ISeStringEvaluator SeStringEvaluator { get; private set; }
+    [PluginService] public static IChatGui ChatGui { get; private set; }
 
 #pragma warning restore CS8618
 
