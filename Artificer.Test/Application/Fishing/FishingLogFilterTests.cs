@@ -35,18 +35,18 @@ public sealed class FishingLogFilterTests
 
     [TestMethod]
     public void Visible_HideCaughtOff_ReturnsAll()
-        => CollectionAssert.AreEqual(new List<uint> { 5, 6, 7 }, FishingLogFilter.Visible([5, 6, 7], false, id => id == 6));
+        => CollectionAssert.AreEqual(new List<uint> { 5, 6, 7 }, FishingLogFilter.Visible<uint>([5, 6, 7], x => x, false, id => id == 6));
 
     [TestMethod]
     public void Visible_HideCaughtOn_RemovesCaught_PreservesOrder()
-        => CollectionAssert.AreEqual(new List<uint> { 5, 7 }, FishingLogFilter.Visible([5, 6, 7], true, id => id == 6));
+        => CollectionAssert.AreEqual(new List<uint> { 5, 7 }, FishingLogFilter.Visible<uint>([5, 6, 7], x => x, true, id => id == 6));
 
     [TestMethod]
     public void Visible_FishNotInLog_NeverHidden()
         // FishingLog.IsCaught responde false para peixe sem entrada no log (ex.: peixe de missão) → nunca some.
-        => CollectionAssert.AreEqual(new List<uint> { 99 }, FishingLogFilter.Visible([99, 6], true, id => id == 6));
+        => CollectionAssert.AreEqual(new List<uint> { 99 }, FishingLogFilter.Visible<uint>([99, 6], x => x, true, id => id == 6));
 
     [TestMethod]
     public void Visible_AllCaught_ReturnsEmpty()
-        => Assert.AreEqual(0, FishingLogFilter.Visible([5, 6], true, _ => true).Count);
+        => Assert.AreEqual(0, FishingLogFilter.Visible<uint>([5, 6], x => x, true, _ => true).Count);
 }

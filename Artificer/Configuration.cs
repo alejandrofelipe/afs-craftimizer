@@ -120,6 +120,12 @@ public partial class Configuration
     /// <summary>Enable the fishing spot helper (catch data for the fishing spot the player is standing at, in the Fishing Helper window).</summary>
     public bool EnableFishingSpotHelper { get; set; } = true;
 
+    /// <summary>Hide fish already registered in the Fishing Log from the spot list of the Fishing Helper window.</summary>
+    public bool FishingHideCaught { get; set; }
+
+    /// <summary>While on Fisher, mark undiscovered fishing spots on the main map.</summary>
+    public bool ShowUndiscoveredFishingSpotsOnMap { get; set; } = true;
+
     /// <summary>User-hidden the CosmicTracker window; it will not reopen automatically.</summary>
     public bool CosmicTrackerHidden { get; set; }
 

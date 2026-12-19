@@ -20,13 +20,13 @@ public static class FishingLogFilter
     public static bool IsUndiscovered(ReadOnlySpan<byte> unlocked, uint spotRowId)
         => spotRowId >> 3 < (uint)unlocked.Length && !IsBitSet(unlocked, spotRowId);
 
-    /// <summary>Fish ids to show, in order; with <paramref name="hideCaught"/> the caught ones are dropped.</summary>
-    public static List<uint> Visible(IReadOnlyList<uint> fishIds, bool hideCaught, Func<uint, bool> isCaught)
+    /// <summary>Entries to show, in order; with <paramref name="hideCaught"/> the caught ones are dropped.</summary>
+    public static List<T> Visible<T>(IReadOnlyList<T> entries, Func<T, uint> fishIdOf, bool hideCaught, Func<uint, bool> isCaught)
     {
-        var result = new List<uint>(fishIds.Count);
-        foreach (var id in fishIds)
-            if (!hideCaught || !isCaught(id))
-                result.Add(id);
+        var result = new List<T>(entries.Count);
+        foreach (var entry in entries)
+            if (!hideCaught || !isCaught(fishIdOf(entry)))
+                result.Add(entry);
         return result;
     }
 }

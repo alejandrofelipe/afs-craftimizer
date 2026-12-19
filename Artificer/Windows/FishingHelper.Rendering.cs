@@ -56,8 +56,25 @@ public sealed unsafe partial class FishingHelper
                     ImGui.TextUnformatted(spot.Name);
                 if (_spotIsGuess)
                     ImGuiUtils.HoveredTooltip("Nearest fishing spot in this zone. Confirmed when you cast your line.");
+                ImGui.SameLine();
+                var hideCaught = _plugin.Configuration.FishingHideCaught;
+                if (ImGui.Checkbox("Hide caught", ref hideCaught))
+                {
+                    _plugin.Configuration.FishingHideCaught = hideCaught;
+                    _plugin.Configuration.Save();
+                }
+                ImGuiUtils.HoveredTooltip("Hide fish already registered in your Fishing Log.");
             });
-            foreach (var fish in _spotFish)
+            // Sem alocação por frame com o filtro desligado; ligado, a lista é pequena (peixes do spot).
+            IReadOnlyList<SpotFishEntry> shown = _plugin.Configuration.FishingHideCaught
+                ? FishingLogFilter.Visible(_spotFish, f => f.Id, true, FishingLog.IsCaught)
+                : _spotFish;
+            if (shown.Count == 0 && _spotFish.Length > 0)
+            {
+                using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
+                    ImGui.TextUnformatted("All fish here are in your log");
+            }
+            foreach (var fish in shown)
             {
                 if (fish.IsMission && _autoOpenPending)
                     ImGui.SetNextItemOpen(true, ImGuiCond.Always);
