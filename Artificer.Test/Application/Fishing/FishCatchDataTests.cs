@@ -41,6 +41,44 @@ public sealed class FishCatchDataTests
     }
 
     [TestMethod]
+    public void UnknownBaits_OnlyLegacyDiademAndOceanFish()
+    {
+        // Peixes Cosmic usam a isca entregue pela missão (WKSMissionSupplyItem). Sem isca restam só os
+        // Skybuilders do Diadem (ShB) e o Junior Jinbei (Ocean Fishing, isca por ponto — v3).
+        var unknown = FishCatchData.Sources
+            .SelectMany(s => s.Data.Where(d => d.Info.BaitItemId == 0).Select(d => (s.Expansion, d.Id)))
+            .ToList();
+        Assert.AreEqual(72, unknown.Count(u => u.Expansion == "ShB"));
+        CollectionAssert.AreEqual(new List<uint> { 51687 }, unknown.Where(u => u.Expansion == "DT").Select(u => u.Id).ToList());
+        Assert.AreEqual(73, unknown.Count);
+    }
+
+    [DataTestMethod]
+    [DataRow(45735u, 45949u, 45950u)] // Melancholia (463): Cosmic Crane Fly / Cosmoworm
+    [DataRow(45804u, 45962u, 45964u)] // Lunar Scorpion (483): Stellar Worm / Cosmic Leech
+    [DataRow(45859u, 45965u, 45963u)] // Lunar Goldfish (491): Aetherochem Arthrolure / Cosmic Chimera Worm
+    [DataRow(45835u, 45964u, 0u)]     // Atolla Jellyfish (479): Cosmic Leech
+    [DataRow(45912u, 45963u, 0u)]     // Deepmoon Seadragon (493): Cosmic Chimera Worm
+    public void CosmicMissionFish_UseSuppliedBaits(uint fishId, uint bait, uint alt)
+    {
+        var info = FishCatchData.Entries[fishId];
+        Assert.AreEqual(bait, info.BaitItemId);
+        CollectionAssert.AreEqual(alt == 0 ? new uint[0] : new[] { alt }, info.AltBaits ?? []);
+    }
+
+    [TestMethod]
+    public void AltBaits_AreNonZeroAndDistinctFromPrimary()
+    {
+        foreach (var (id, e) in FishCatchData.Entries)
+            foreach (var alt in e.AltBaits ?? [])
+            {
+                Assert.AreNotEqual(0u, alt, $"Peixe {id}: alt bait 0");
+                Assert.AreNotEqual(e.BaitItemId, alt, $"Peixe {id}: alt bait igual à principal");
+                Assert.AreNotEqual(0u, e.BaitItemId, $"Peixe {id}: alt bait sem isca principal");
+            }
+    }
+
+    [TestMethod]
     public void MoochChains_ReferenceKnownFish()
     {
         foreach (var (id, e) in FishCatchData.Entries)

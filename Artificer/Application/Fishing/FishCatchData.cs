@@ -21,7 +21,8 @@ public sealed record FishCatchInfo(
     ushort TimeEnd = 0,
     uint[]? Weathers = null,
     uint[]? PreviousWeathers = null,
-    bool Snagging = false);
+    bool Snagging = false,
+    uint[]? AltBaits = null);
 
 public static class FishCatchFormat
 {
@@ -50,6 +51,8 @@ public static class FishCatchFormat
 public static partial class FishCatchData
 {
     // BaitItemId 0 = isca desconhecida na fonte GB; FishTug/FishHookset.Unknown = sem .Bite na fonte.
+    // Peixes de missão Cosmic: isca = a entregue pela missão (WKSMissionUnit → WKSMissionSupplyItem → WKSItemInfo
+    // → Item); quando a missão entrega duas, a segunda vai em AltBaits (qualquer uma das duas pode ser a certa).
     // Cada fonte é um array de pares (não dicionário) para que id duplicado dentro da expansão fique detectável.
     internal static IReadOnlyList<(string Expansion, (uint Id, FishCatchInfo Info)[] Data)> Sources { get; }
 

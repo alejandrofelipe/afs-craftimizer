@@ -3,6 +3,9 @@
 // Extraído em 2026-08-31 (Cosmic) e 2026-10-12 (restante de DT; referência: patch 7.5). Manter via diff desses arquivos a cada patch.
 // BaitItemId 0 = isca desconhecida na fonte GB (lacuna comunitária); sem .Bite na fonte => Tug/Hookset Unknown.
 // Decisão 2026-08-31: incluir esses 98 peixes com sentinela em vez de excluir ou inventar dado; ver comentário de cada entry.
+// 2026-12-19: os 97 peixes de missão Cosmic passaram a usar a isca ENTREGUE pela missão (dado do jogo: WKSMissionUnit →
+// WKSMissionSupplyItem → WKSItemInfo → Item). Missão com duas iscas → a 2ª em AltBaits (wiki confirma "either bait" só
+// para 483/491; nas demais a isca exata é desconhecida). Resta só o Junior Jinbei (Ocean Fishing) com sentinela.
 // Spearfishing fora do escopo (blocos .Spear não entram). Peixes de Ocean Fishing incluídos (chamadas .Ocean ignoradas);
 // só os PONTOS de oceano são excluídos da detecção de ponto (FishingSpots).
 using System.Collections.Generic;
@@ -55,8 +58,8 @@ public static partial class FishCatchData
     (45732, new(45949, [], FishTug.Strong, FishHookset.Powerful)), // Lunar Raiamas (mission 462)
     (45733, new(45949, [], FishTug.Strong, FishHookset.Powerful)), // Hopping Star (mission 462)
     (45734, new(45949, [], FishTug.Weak, FishHookset.Precise)), // Blue-peppered Platy (mission 462)
-    (45735, new(0, [], FishTug.Weak, FishHookset.Precise)), // Melancholia (mission 463) — isca desconhecida na fonte GB
-    (45736, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Hopped-on Leaffish (mission 463) — isca desconhecida na fonte GB
+    (45735, new(45949, [], FishTug.Weak, FishHookset.Precise, AltBaits: [45950])), // Melancholia (mission 463) — isca da missão: Cosmic Crane Fly ou Cosmoworm
+    (45736, new(45949, [], FishTug.Strong, FishHookset.Powerful, AltBaits: [45950])), // Hopped-on Leaffish (mission 463) — isca da missão: Cosmic Crane Fly ou Cosmoworm
     (45737, new(45949, [], FishTug.Strong, FishHookset.Powerful)), // Lunar Discus (mission 463)
     (45738, new(45950, [], FishTug.Weak, FishHookset.Precise)), // Solar Flarefish (mission 463)
     (45739, new(45952, [], FishTug.Weak, FishHookset.Precise)), // Moonrock Candy (mission 464)
@@ -69,7 +72,7 @@ public static partial class FishCatchData
     (45746, new(45952, [], FishTug.Weak, FishHookset.Precise)), // Rainbow Tear (mission 465)
     (45747, new(45952, [], FishTug.Strong, FishHookset.Powerful)), // Ammoonite (mission 465)
     (45748, new(45952, [], FishTug.Legendary, FishHookset.Powerful)), // Lunar Coelacanth (mission 465)
-    (45749, new(0, [], FishTug.Weak, FishHookset.Precise)), // Moonrock Candy (mission 466) — isca desconhecida na fonte GB
+    (45749, new(45954, [], FishTug.Weak, FishHookset.Precise, AltBaits: [45955])), // Moonrock Candy (mission 466) — isca da missão: Cosmic Tarantula ou Freshwater Arthrolure
     (45750, new(45955, [], FishTug.Strong, FishHookset.Powerful)), // Moongill (mission 466)
     (45751, new(45955, [], FishTug.Weak, FishHookset.Precise)), // Lunar Cabomba (mission 466)
     (45752, new(45954, [], FishTug.Strong, FishHookset.Powerful)), // Opal Eel (mission 466)
@@ -84,7 +87,7 @@ public static partial class FishCatchData
     (45761, new(45957, [], FishTug.Strong, FishHookset.Powerful)), // Polypus Arsenici (mission 468)
     (45762, new(45957, [], FishTug.Weak, FishHookset.Precise)), // Eolactoria (mission 468)
     (45763, new(45957, [], FishTug.Strong, FishHookset.Powerful)), // Raw Lunar Tourmaline (mission 468)
-    (45764, new(0, [], FishTug.Weak, FishHookset.Precise)), // Bluemoon Loach (mission 469) — isca desconhecida na fonte GB
+    (45764, new(45952, [], FishTug.Weak, FishHookset.Precise, AltBaits: [45953])), // Bluemoon Loach (mission 469) — isca da missão: Cosmolarva ou Lunar Larva
     (45765, new(45952, [], FishTug.Weak, FishHookset.Precise)), // Leaping Loach (mission 469)
     (45766, new(45953, [], FishTug.Weak, FishHookset.Precise)), // Lunar Bronze Pleco (mission 469)
     (45767, new(45952, [], FishTug.Strong, FishHookset.Powerful)), // Starry Stingray (mission 469)
@@ -135,11 +138,11 @@ public static partial class FishCatchData
     (45823, new(45958, [], FishTug.Strong, FishHookset.Powerful)), // Southeastern Pike (mission 478)
     (45824, new(45958, [], FishTug.Strong, FishHookset.Powerful)), // Lunarsword Snook (mission 478)
     (45825, new(45958, [], FishTug.Strong, FishHookset.Powerful)), // Lamentorum Garpike (mission 478)
-    (45831, new(0, [], FishTug.Weak, FishHookset.Precise)), // Ctenophora Lunaris (mission 479) — isca desconhecida na fonte GB
-    (45832, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Protomyke #721 (mission 479) — isca desconhecida na fonte GB
-    (45833, new(0, [], FishTug.Weak, FishHookset.Precise)), // Argonauta Lunaris (mission 479) — isca desconhecida na fonte GB
-    (45834, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Nadirichthys (mission 479) — isca desconhecida na fonte GB
-    (45835, new(0, [], FishTug.Strong, FishHookset.Unknown)), // Atolla Jellyfish (mission 479) — isca desconhecida na fonte GB
+    (45831, new(45964, [], FishTug.Weak, FishHookset.Precise)), // Ctenophora Lunaris (mission 479) — isca da missão: Cosmic Leech
+    (45832, new(45964, [], FishTug.Strong, FishHookset.Powerful)), // Protomyke #721 (mission 479) — isca da missão: Cosmic Leech
+    (45833, new(45964, [], FishTug.Weak, FishHookset.Precise)), // Argonauta Lunaris (mission 479) — isca da missão: Cosmic Leech
+    (45834, new(45964, [], FishTug.Strong, FishHookset.Powerful)), // Nadirichthys (mission 479) — isca da missão: Cosmic Leech
+    (45835, new(45964, [], FishTug.Strong, FishHookset.Unknown)), // Atolla Jellyfish (mission 479) — isca da missão: Cosmic Leech
     (45836, new(45962, [], FishTug.Weak, FishHookset.Precise, Weathers: [148])), // Arsenic Axolotl (mission 480)
     (45837, new(45962, [], FishTug.Strong, FishHookset.Powerful, Weathers: [148])), // Sunny Jellyfish (mission 480)
     (45838, new(45962, [], FishTug.Weak, FishHookset.Precise, Weathers: [148])), // Universal Darkfin (mission 480)
@@ -157,8 +160,8 @@ public static partial class FishCatchData
     (45874, new(45958, [45873], FishTug.Strong, FishHookset.Powerful, Weathers: [148])), // Fullmoon Ray (mission 482)
     (45875, new(45958, [45873], FishTug.Strong, FishHookset.Powerful, Weathers: [148])), // Lunar Yellowfin (mission 482)
     (45876, new(45958, [45873], FishTug.Legendary, FishHookset.Powerful, Weathers: [148])), // Wayeater (mission 482)
-    (45804, new(0, [], FishTug.Weak, FishHookset.Precise)), // Lunar Scorpion (mission 483) — isca desconhecida na fonte GB
-    (45805, new(0, [], FishTug.Weak, FishHookset.Precise)), // Moonwhip (mission 483) — isca desconhecida na fonte GB
+    (45804, new(45962, [], FishTug.Weak, FishHookset.Precise, AltBaits: [45964])), // Lunar Scorpion (mission 483) — isca da missão: Stellar Worm ou Cosmic Leech
+    (45805, new(45962, [], FishTug.Weak, FishHookset.Precise, AltBaits: [45964])), // Moonwhip (mission 483) — isca da missão: Stellar Worm ou Cosmic Leech
     (45806, new(45964, [], FishTug.Weak, FishHookset.Precise)), // Lunar Anemone (mission 483)
     (45807, new(45962, [], FishTug.Weak, FishHookset.Precise)), // Culter Arsenici (mission 483)
     (45808, new(45962, [], FishTug.Strong, FishHookset.Powerful)), // Lamentorum Regotoise (mission 483)
@@ -174,9 +177,9 @@ public static partial class FishCatchData
     (45812, new(45959, [], FishTug.Weak, FishHookset.Precise)), // Preceptor Betta (mission 485)
     (45813, new(45959, [], FishTug.Strong, FishHookset.Powerful)), // Starcrystal Knife (mission 485)
     (45814, new(45959, [], FishTug.Legendary, FishHookset.Powerful)), // Bright Cobalt Eel (mission 485)
-    (45847, new(0, [], FishTug.Weak, FishHookset.Precise)), // Astacus Lamentorum (mission 486) — isca desconhecida na fonte GB
+    (45847, new(45959, [], FishTug.Weak, FishHookset.Precise, AltBaits: [45960])), // Astacus Lamentorum (mission 486) — isca da missão: Lunar Baitbugs ou Stellar Salmon Roe
     (45848, new(45959, [], FishTug.Strong, FishHookset.Powerful)), // Teardrop Knifefish (mission 486)
-    (45849, new(0, [], FishTug.Weak, FishHookset.Precise)), // Weeping Crab (mission 486) — isca desconhecida na fonte GB
+    (45849, new(45959, [], FishTug.Weak, FishHookset.Precise, AltBaits: [45960])), // Weeping Crab (mission 486) — isca da missão: Lunar Baitbugs ou Stellar Salmon Roe
     (45850, new(45959, [], FishTug.Strong, FishHookset.Powerful)), // Silvermoon Tilapia (mission 486)
     (45851, new(45960, [], FishTug.Weak, FishHookset.Precise)), // Weeping Minnow (mission 486)
     (45877, new(45961, [], FishTug.Weak, FishHookset.Precise)), // Moonrock Candy (mission 487)
@@ -202,36 +205,36 @@ public static partial class FishCatchData
     (45817, new(45964, [], FishTug.Strong, FishHookset.Powerful, TimeStart: 360, TimeEnd: 480)), // Polypus Arsenici (mission 490)
     (45818, new(45964, [], FishTug.Strong, FishHookset.Powerful, TimeStart: 360, TimeEnd: 480)), // Lunar Tadpole (mission 490)
     (45819, new(45964, [], FishTug.Legendary, FishHookset.Powerful, TimeStart: 360, TimeEnd: 480)), // Grand Atopodentatus (mission 490)
-    (45859, new(0, [], FishTug.Weak, FishHookset.Unknown)), // Lunar Goldfish (mission 491) — isca desconhecida na fonte GB
-    (45860, new(0, [], FishTug.Strong, FishHookset.Unknown)), // Lunar Minnow (mission 491) — isca desconhecida na fonte GB
+    (45859, new(45965, [], FishTug.Weak, FishHookset.Unknown, AltBaits: [45963])), // Lunar Goldfish (mission 491) — isca da missão: Aetherochem Arthrolure ou Cosmic Chimera Worm
+    (45860, new(45965, [], FishTug.Strong, FishHookset.Unknown, AltBaits: [45963])), // Lunar Minnow (mission 491) — isca da missão: Aetherochem Arthrolure ou Cosmic Chimera Worm
     (45861, new(45963, [], FishTug.Strong, FishHookset.Powerful)), // Gleamingray (mission 491)
     (45862, new(45965, [], FishTug.Weak, FishHookset.Precise)), // Lunar Butterfly (mission 491)
     (45863, new(45965, [], FishTug.Legendary, FishHookset.Powerful)), // Lunar Seagrapes (mission 491)
     (45864, new(45963, [], FishTug.Legendary, FishHookset.Powerful)), // Fishingway (mission 491)
-    (45889, new(0, [], FishTug.Weak, FishHookset.Precise)), // Ctenophora Lunaris (mission 492) — isca desconhecida na fonte GB
-    (45890, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Protomyke #721 (mission 492) — isca desconhecida na fonte GB
-    (45891, new(0, [], FishTug.Weak, FishHookset.Precise)), // Argonauta Lunaris (mission 492) — isca desconhecida na fonte GB
-    (45892, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Aetherial Sword (mission 492) — isca desconhecida na fonte GB
-    (45893, new(0, [], FishTug.Legendary, FishHookset.Powerful)), // Moon Manta (mission 492) — isca desconhecida na fonte GB
-    (45894, new(0, [], FishTug.Legendary, FishHookset.Powerful)), // Nadir Ambulocetus (mission 492) — isca desconhecida na fonte GB
-    (45907, new(0, [], FishTug.Weak, FishHookset.Precise)), // Ctenophora Lunaris (mission 493) — isca desconhecida na fonte GB
-    (45908, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Protomyke #721 (mission 493) — isca desconhecida na fonte GB
-    (45909, new(0, [], FishTug.Weak, FishHookset.Precise)), // Argonauta Lunaris (mission 493) — isca desconhecida na fonte GB
-    (45910, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Aetherial Sword (mission 493) — isca desconhecida na fonte GB
-    (45911, new(0, [], FishTug.Legendary, FishHookset.Powerful)), // Macropinna (mission 493) — isca desconhecida na fonte GB
-    (45912, new(0, [], FishTug.Legendary, FishHookset.Precise, MultiHook: 5)), // Deepmoon Seadragon (mission 493) — isca desconhecida na fonte GB
-    (45895, new(0, [], FishTug.Weak, FishHookset.Precise)), // Lunar Scorpion (mission 494) — isca desconhecida na fonte GB
-    (45896, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Arsenical Proto-hropken (mission 494) — isca desconhecida na fonte GB
-    (45897, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Lunar Oil Eel (mission 494) — isca desconhecida na fonte GB
-    (45898, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Galactic Noise (mission 494) — isca desconhecida na fonte GB
-    (45899, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Onychodictyon (mission 494) — isca desconhecida na fonte GB
-    (45900, new(0, [], FishTug.Weak, FishHookset.Precise, Lure: FishLure.Modest)), // Eolactoria Arsenici (mission 494) — isca desconhecida na fonte GB
-    (45901, new(0, [], FishTug.Weak, FishHookset.Precise)), // Lunar Goldfish (mission 495) — isca desconhecida na fonte GB
-    (45902, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Lunar Minnow (mission 495) — isca desconhecida na fonte GB
-    (45903, new(0, [], FishTug.Weak, FishHookset.Precise)), // Lunar Glassfish (mission 495) — isca desconhecida na fonte GB
-    (45904, new(0, [], FishTug.Legendary, FishHookset.Powerful)), // Gleaming Deathworm (mission 495) — isca desconhecida na fonte GB
-    (45905, new(0, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Leanchoilia (mission 495) — isca desconhecida na fonte GB
-    (45906, new(0, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(45905, 3), (45903, 1)])), // Harpagofututor (mission 495) — isca desconhecida na fonte GB
+    (45889, new(45964, [], FishTug.Weak, FishHookset.Precise)), // Ctenophora Lunaris (mission 492) — isca da missão: Cosmic Leech
+    (45890, new(45964, [], FishTug.Strong, FishHookset.Powerful)), // Protomyke #721 (mission 492) — isca da missão: Cosmic Leech
+    (45891, new(45964, [], FishTug.Weak, FishHookset.Precise)), // Argonauta Lunaris (mission 492) — isca da missão: Cosmic Leech
+    (45892, new(45964, [], FishTug.Strong, FishHookset.Powerful)), // Aetherial Sword (mission 492) — isca da missão: Cosmic Leech
+    (45893, new(45964, [], FishTug.Legendary, FishHookset.Powerful)), // Moon Manta (mission 492) — isca da missão: Cosmic Leech
+    (45894, new(45964, [], FishTug.Legendary, FishHookset.Powerful)), // Nadir Ambulocetus (mission 492) — isca da missão: Cosmic Leech
+    (45907, new(45963, [], FishTug.Weak, FishHookset.Precise)), // Ctenophora Lunaris (mission 493) — isca da missão: Cosmic Chimera Worm
+    (45908, new(45963, [], FishTug.Strong, FishHookset.Powerful)), // Protomyke #721 (mission 493) — isca da missão: Cosmic Chimera Worm
+    (45909, new(45963, [], FishTug.Weak, FishHookset.Precise)), // Argonauta Lunaris (mission 493) — isca da missão: Cosmic Chimera Worm
+    (45910, new(45963, [], FishTug.Strong, FishHookset.Powerful)), // Aetherial Sword (mission 493) — isca da missão: Cosmic Chimera Worm
+    (45911, new(45963, [], FishTug.Legendary, FishHookset.Powerful)), // Macropinna (mission 493) — isca da missão: Cosmic Chimera Worm
+    (45912, new(45963, [], FishTug.Legendary, FishHookset.Precise, MultiHook: 5)), // Deepmoon Seadragon (mission 493) — isca da missão: Cosmic Chimera Worm
+    (45895, new(45964, [], FishTug.Weak, FishHookset.Precise)), // Lunar Scorpion (mission 494) — isca da missão: Cosmic Leech
+    (45896, new(45964, [], FishTug.Strong, FishHookset.Powerful)), // Arsenical Proto-hropken (mission 494) — isca da missão: Cosmic Leech
+    (45897, new(45964, [], FishTug.Strong, FishHookset.Powerful)), // Lunar Oil Eel (mission 494) — isca da missão: Cosmic Leech
+    (45898, new(45964, [], FishTug.Strong, FishHookset.Powerful)), // Galactic Noise (mission 494) — isca da missão: Cosmic Leech
+    (45899, new(45964, [], FishTug.Strong, FishHookset.Powerful)), // Onychodictyon (mission 494) — isca da missão: Cosmic Leech
+    (45900, new(45964, [], FishTug.Weak, FishHookset.Precise, Lure: FishLure.Modest)), // Eolactoria Arsenici (mission 494) — isca da missão: Cosmic Leech
+    (45901, new(45962, [], FishTug.Weak, FishHookset.Precise)), // Lunar Goldfish (mission 495) — isca da missão: Stellar Worm
+    (45902, new(45962, [], FishTug.Strong, FishHookset.Powerful)), // Lunar Minnow (mission 495) — isca da missão: Stellar Worm
+    (45903, new(45962, [], FishTug.Weak, FishHookset.Precise)), // Lunar Glassfish (mission 495) — isca da missão: Stellar Worm
+    (45904, new(45962, [], FishTug.Legendary, FishHookset.Powerful)), // Gleaming Deathworm (mission 495) — isca da missão: Stellar Worm
+    (45905, new(45962, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Leanchoilia (mission 495) — isca da missão: Stellar Worm
+    (45906, new(45962, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(45905, 3), (45903, 1)])), // Harpagofututor (mission 495) — isca da missão: Stellar Worm
     (45913, new(45961, [], FishTug.Weak, FishHookset.Precise)), // Star Pleco (mission 508)
     (45914, new(45961, [], FishTug.Strong, FishHookset.Powerful)), // Lunar Grass Carp (mission 508)
     (45915, new(45961, [], FishTug.Strong, FishHookset.Powerful)), // Lunar Catfish (mission 508)
@@ -304,8 +307,8 @@ public static partial class FishCatchData
     (47461, new(47683, [], FishTug.Strong, FishHookset.Powerful)), // Cobalt Bijou (mission 976)
     (47462, new(47683, [], FishTug.Weak, FishHookset.Precise)), // Bony Wraithfish (mission 976)
     (47463, new(47683, [], FishTug.Strong, FishHookset.Powerful)), // Emeraldback (mission 976)
-    (47464, new(0, [], FishTug.Weak, FishHookset.Precise)), // Pearl Shell (mission 977) — isca desconhecida na fonte GB
-    (47465, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Cobalt Bijou (mission 977) — isca desconhecida na fonte GB
+    (47464, new(47684, [], FishTug.Weak, FishHookset.Precise, AltBaits: [47685])), // Pearl Shell (mission 977) — isca da missão: Cosmoworm ou Goocrawler
+    (47465, new(47684, [], FishTug.Strong, FishHookset.Powerful, AltBaits: [47685])), // Cobalt Bijou (mission 977) — isca da missão: Cosmoworm ou Goocrawler
     (47466, new(47685, [], FishTug.Strong, FishHookset.Powerful)), // Sandblaster (mission 977)
     (47467, new(47685, [], FishTug.Weak, FishHookset.Precise)), // Opal Shell (mission 977)
     (47480, new(47686, [], FishTug.Weak, FishHookset.Precise)), // Frosted Shell (mission 978)
@@ -358,11 +361,11 @@ public static partial class FishCatchData
     (47527, new(47692, [], FishTug.Weak, FishHookset.Precise)), // Untitled Work No. 66 (mission 987)
     (47528, new(47692, [], FishTug.Strong, FishHookset.Powerful)), // Imitation Engraver (mission 987)
     (47529, new(47692, [], FishTug.Strong, FishHookset.Powerful)), // Isosceles Pearl (mission 987)
-    (47530, new(0, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Pearl Shell (mission 988) — isca desconhecida na fonte GB
-    (47531, new(0, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Cobalt Bijou (mission 988) — isca desconhecida na fonte GB
-    (47532, new(0, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Selenium Herring (mission 988) — isca desconhecida na fonte GB
-    (47533, new(0, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 3)), // Codmonaut (mission 988) — isca desconhecida na fonte GB
-    (47534, new(0, [], FishTug.Weak, FishHookset.Precise, MultiHook: 3)), // Opalite Impesctor (mission 988) — isca desconhecida na fonte GB
+    (47530, new(47692, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Pearl Shell (mission 988) — isca da missão: Blue Stardust
+    (47531, new(47692, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Cobalt Bijou (mission 988) — isca da missão: Blue Stardust
+    (47532, new(47692, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Selenium Herring (mission 988) — isca da missão: Blue Stardust
+    (47533, new(47692, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 3)), // Codmonaut (mission 988) — isca da missão: Blue Stardust
+    (47534, new(47692, [], FishTug.Weak, FishHookset.Precise, MultiHook: 3)), // Opalite Impesctor (mission 988) — isca da missão: Blue Stardust
     (47535, new(47697, [], FishTug.Weak, FishHookset.Precise)), // Untitled Work No. 288 (mission 989)
     (47536, new(47697, [], FishTug.Weak, FishHookset.Precise)), // Desertingway (mission 989)
     (47537, new(47697, [], FishTug.Strong, FishHookset.Powerful)), // Gold Broochback (mission 989)
@@ -384,17 +387,17 @@ public static partial class FishCatchData
     (47564, new(47695, [], FishTug.Strong, FishHookset.Powerful)), // Obsidian Mussel (mission 992)
     (47565, new(47695, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Glass Sculptor (mission 992)
     (47566, new(47695, [], FishTug.Strong, FishHookset.Powerful)), // Prismatic Cluster (mission 992)
-    (47609, new(0, [], FishTug.Weak, FishHookset.Precise)), // Glass Guppish (mission 993) — isca desconhecida na fonte GB
-    (47610, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Nyctichthys (mission 993) — isca desconhecida na fonte GB
-    (47611, new(0, [], FishTug.Weak, FishHookset.Precise)), // Five-star Bijou (mission 993) — isca desconhecida na fonte GB
-    (47612, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Capsule Castoff (mission 993) — isca desconhecida na fonte GB
-    (47613, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Capsule Amber (mission 993) — isca desconhecida na fonte GB
-    (47632, new(0, [], FishTug.Weak, FishHookset.Precise)), // Untitled Work No. 288 (mission 994) — isca desconhecida na fonte GB
-    (47633, new(0, [], FishTug.Weak, FishHookset.Precise)), // Desertingway (mission 994) — isca desconhecida na fonte GB
-    (47634, new(0, [], FishTug.Weak, FishHookset.Precise)), // Sandglass Helm (mission 994) — isca desconhecida na fonte GB
-    (47635, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Reluctant Paperweight (mission 994) — isca desconhecida na fonte GB
-    (47636, new(0, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Glass Vajrajaw (mission 994) — isca desconhecida na fonte GB
-    (47637, new(0, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Saltpeter Rose (mission 994) — isca desconhecida na fonte GB
+    (47609, new(47695, [], FishTug.Weak, FishHookset.Precise)), // Glass Guppish (mission 993) — isca da missão: Freshwater Arthrolure
+    (47610, new(47695, [], FishTug.Strong, FishHookset.Powerful)), // Nyctichthys (mission 993) — isca da missão: Freshwater Arthrolure
+    (47611, new(47695, [], FishTug.Weak, FishHookset.Precise)), // Five-star Bijou (mission 993) — isca da missão: Freshwater Arthrolure
+    (47612, new(47695, [], FishTug.Strong, FishHookset.Powerful)), // Capsule Castoff (mission 993) — isca da missão: Freshwater Arthrolure
+    (47613, new(47695, [], FishTug.Strong, FishHookset.Powerful)), // Capsule Amber (mission 993) — isca da missão: Freshwater Arthrolure
+    (47632, new(47697, [], FishTug.Weak, FishHookset.Precise)), // Untitled Work No. 288 (mission 994) — isca da missão: Dunefishing Arthrolure
+    (47633, new(47697, [], FishTug.Weak, FishHookset.Precise)), // Desertingway (mission 994) — isca da missão: Dunefishing Arthrolure
+    (47634, new(47697, [], FishTug.Weak, FishHookset.Precise)), // Sandglass Helm (mission 994) — isca da missão: Dunefishing Arthrolure
+    (47635, new(47697, [], FishTug.Strong, FishHookset.Powerful)), // Reluctant Paperweight (mission 994) — isca da missão: Dunefishing Arthrolure
+    (47636, new(47697, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Glass Vajrajaw (mission 994) — isca da missão: Dunefishing Arthrolure
+    (47637, new(47697, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Saltpeter Rose (mission 994) — isca da missão: Dunefishing Arthrolure
     (47638, new(47692, [], FishTug.Weak, FishHookset.Precise)), // Frosted Shell (mission 995)
     (47639, new(47692, [], FishTug.Strong, FishHookset.Powerful)), // Untitled Work No. 98 (mission 995)
     (47640, new(47692, [], FishTug.Weak, FishHookset.Precise)), // Pendantfish (mission 995)
@@ -418,11 +421,11 @@ public static partial class FishCatchData
     (47553, new(47693, [], FishTug.Weak, FishHookset.Precise)), // Limingway (mission 998)
     (47554, new(47693, [], FishTug.Strong, FishHookset.Powerful)), // Gold Ruby Pansyfin (mission 998)
     (47555, new(47693, [], FishTug.Legendary, FishHookset.Powerful, Lure: FishLure.Ambitious)), // Sinking Crystascute (mission 998)
-    (47573, new(0, [], FishTug.Weak, FishHookset.Precise)), // White Starburst (mission 999) — isca desconhecida na fonte GB
-    (47574, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Skippingway (mission 999) — isca desconhecida na fonte GB
-    (47575, new(0, [], FishTug.Weak, FishHookset.Precise)), // Glass Coral (mission 999) — isca desconhecida na fonte GB
-    (47576, new(0, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Shallnot Shell (mission 999) — isca desconhecida na fonte GB
-    (47577, new(0, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(47576, 2)])), // Full-blown Bubble (mission 999) — isca desconhecida na fonte GB
+    (47573, new(47694, [], FishTug.Weak, FishHookset.Precise)), // White Starburst (mission 999) — isca da missão: Stellar Salmon Roe
+    (47574, new(47694, [], FishTug.Strong, FishHookset.Powerful)), // Skippingway (mission 999) — isca da missão: Stellar Salmon Roe
+    (47575, new(47694, [], FishTug.Weak, FishHookset.Precise)), // Glass Coral (mission 999) — isca da missão: Stellar Salmon Roe
+    (47576, new(47694, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Shallnot Shell (mission 999) — isca da missão: Stellar Salmon Roe
+    (47577, new(47694, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(47576, 2)])), // Full-blown Bubble (mission 999) — isca da missão: Stellar Salmon Roe
     (47614, new(47692, [], FishTug.Weak, FishHookset.Precise)), // Kissing Counterfeit (mission 1000)
     (47615, new(47692, [], FishTug.Strong, FishHookset.Powerful)), // Float Cloud (mission 1000)
     (47616, new(47692, [], FishTug.Strong, FishHookset.Powerful)), // Navy Coelacanths (mission 1000)
@@ -435,43 +438,43 @@ public static partial class FishCatchData
     (47582, new(47692, [], FishTug.Weak, FishHookset.Precise)), // Untitled Work No. 345 (mission 1001)
     (47583, new(47692, [], FishTug.Weak, FishHookset.Precise)), // Royal Comet tail (mission 1001)
     (47584, new(47692, [], FishTug.Legendary, FishHookset.Powerful)), // Grim Impesctor (mission 1001)
-    (47626, new(0, [], FishTug.Weak, FishHookset.Precise)), // Bursting Anemone (mission 1002) — isca desconhecida na fonte GB
-    (47627, new(0, [], FishTug.Weak, FishHookset.Precise)), // Bubble Eater (mission 1002) — isca desconhecida na fonte GB
-    (47628, new(0, [], FishTug.Weak, FishHookset.Precise)), // Phainofly Fish (mission 1002) — isca desconhecida na fonte GB
-    (47629, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Bubblegazer (mission 1002) — isca desconhecida na fonte GB
-    (47630, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Cthonic Tapestry (mission 1002) — isca desconhecida na fonte GB
-    (47631, new(0, [], FishTug.Legendary, FishHookset.Powerful, Lure: FishLure.Ambitious)), // Chasm Avatar (mission 1002) — isca desconhecida na fonte GB
-    (47650, new(0, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Shearclaw (mission 1003) — isca desconhecida na fonte GB
-    (47651, new(0, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Bellows Crab (mission 1003) — isca desconhecida na fonte GB
-    (47652, new(0, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Crimplouse (mission 1003) — isca desconhecida na fonte GB
-    (47653, new(0, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Pipetongue (mission 1003) — isca desconhecida na fonte GB
-    (47654, new(0, [], FishTug.Weak, FishHookset.Precise, MultiHook: 3)), // Specious Shark <- ????? Garnet Seahorse???? (mission 1003) — isca desconhecida na fonte GB
-    (47655, new(0, [], FishTug.Legendary, FishHookset.Precise, MultiHook: 4)), // Vent Impesctor (mission 1003) — isca desconhecida na fonte GB
-    (47668, new(0, [], FishTug.Weak, FishHookset.Precise)), // Untitled Work No. 288 (mission 1004) — isca desconhecida na fonte GB
-    (47669, new(0, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Desertingway (mission 1004) — isca desconhecida na fonte GB
-    (47670, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Mosaic Bricklayer (mission 1004) — isca desconhecida na fonte GB
-    (47671, new(0, [], FishTug.Legendary, FishHookset.Powerful)), // Sandglass Slasher (mission 1004) — isca desconhecida na fonte GB
-    (47672, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Garbled Gar (mission 1004) — isca desconhecida na fonte GB
-    (47673, new(0, [], FishTug.Legendary, FishHookset.Powerful)), // Sandwyrm (mission 1004) — isca desconhecida na fonte GB
-    (47656, new(0, [], FishTug.Weak, FishHookset.Precise)), // Glass Guppish (mission 1005) — isca desconhecida na fonte GB
-    (47657, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Nyctichthys (mission 1005) — isca desconhecida na fonte GB
-    (47658, new(0, [], FishTug.Weak, FishHookset.Precise)), // False Tetraform (mission 1005) — isca desconhecida na fonte GB
-    (47659, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Capsulette (mission 1005) — isca desconhecida na fonte GB
-    (47660, new(0, [], FishTug.Weak, FishHookset.Precise)), // Glass Nib (mission 1005) — isca desconhecida na fonte GB
-    (47661, new(0, [], FishTug.Strong, FishHookset.Powerful, Predators: [(47659, 3)])), // Encapsulated Impesctor (mission 1005) — isca desconhecida na fonte GB
-    (47662, new(0, [], FishTug.Weak, FishHookset.Precise)), // Shearclaw (mission 1006) — isca desconhecida na fonte GB
-    (47663, new(0, [], FishTug.Weak, FishHookset.Precise)), // Bellows Crab (mission 1006) — isca desconhecida na fonte GB
-    (47664, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Crimplouse (mission 1006) — isca desconhecida na fonte GB
-    (47665, new(0, [], FishTug.Strong, FishHookset.Powerful)), // Garnet Seahorse <- Why are u here, perhaps Specious Shark?! Seems to be confusion in fishcord too.... (mission 1006) — isca desconhecida na fonte GB
-    (47666, new(0, [], FishTug.Legendary, FishHookset.Powerful)), // Confusing Catfusion (mission 1006) — isca desconhecida na fonte GB
-    (47667, new(0, [], FishTug.Legendary, FishHookset.Powerful)), // Fused Animus (mission 1006) — isca desconhecida na fonte GB
+    (47626, new(47694, [], FishTug.Weak, FishHookset.Precise)), // Bursting Anemone (mission 1002) — isca da missão: Stellar Salmon Roe
+    (47627, new(47694, [], FishTug.Weak, FishHookset.Precise)), // Bubble Eater (mission 1002) — isca da missão: Stellar Salmon Roe
+    (47628, new(47694, [], FishTug.Weak, FishHookset.Precise)), // Phainofly Fish (mission 1002) — isca da missão: Stellar Salmon Roe
+    (47629, new(47694, [], FishTug.Strong, FishHookset.Powerful)), // Bubblegazer (mission 1002) — isca da missão: Stellar Salmon Roe
+    (47630, new(47694, [], FishTug.Strong, FishHookset.Powerful)), // Cthonic Tapestry (mission 1002) — isca da missão: Stellar Salmon Roe
+    (47631, new(47694, [], FishTug.Legendary, FishHookset.Powerful, Lure: FishLure.Ambitious)), // Chasm Avatar (mission 1002) — isca da missão: Stellar Salmon Roe
+    (47650, new(47699, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Shearclaw (mission 1003) — isca da missão: Fused Larva
+    (47651, new(47699, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Bellows Crab (mission 1003) — isca da missão: Fused Larva
+    (47652, new(47699, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Crimplouse (mission 1003) — isca da missão: Fused Larva
+    (47653, new(47699, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Pipetongue (mission 1003) — isca da missão: Fused Larva
+    (47654, new(47699, [], FishTug.Weak, FishHookset.Precise, MultiHook: 3)), // Specious Shark <- ????? Garnet Seahorse???? (mission 1003) — isca da missão: Fused Larva
+    (47655, new(47699, [], FishTug.Legendary, FishHookset.Precise, MultiHook: 4)), // Vent Impesctor (mission 1003) — isca da missão: Fused Larva
+    (47668, new(47698, [], FishTug.Weak, FishHookset.Precise)), // Untitled Work No. 288 (mission 1004) — isca da missão: Gold Stardust
+    (47669, new(47698, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Desertingway (mission 1004) — isca da missão: Gold Stardust
+    (47670, new(47698, [], FishTug.Strong, FishHookset.Powerful)), // Mosaic Bricklayer (mission 1004) — isca da missão: Gold Stardust
+    (47671, new(47698, [], FishTug.Legendary, FishHookset.Powerful)), // Sandglass Slasher (mission 1004) — isca da missão: Gold Stardust
+    (47672, new(47698, [], FishTug.Strong, FishHookset.Powerful)), // Garbled Gar (mission 1004) — isca da missão: Gold Stardust
+    (47673, new(47698, [], FishTug.Legendary, FishHookset.Powerful)), // Sandwyrm (mission 1004) — isca da missão: Gold Stardust
+    (47656, new(47695, [], FishTug.Weak, FishHookset.Precise)), // Glass Guppish (mission 1005) — isca da missão: Freshwater Arthrolure
+    (47657, new(47695, [], FishTug.Strong, FishHookset.Powerful)), // Nyctichthys (mission 1005) — isca da missão: Freshwater Arthrolure
+    (47658, new(47695, [], FishTug.Weak, FishHookset.Precise)), // False Tetraform (mission 1005) — isca da missão: Freshwater Arthrolure
+    (47659, new(47695, [], FishTug.Strong, FishHookset.Powerful)), // Capsulette (mission 1005) — isca da missão: Freshwater Arthrolure
+    (47660, new(47695, [], FishTug.Weak, FishHookset.Precise)), // Glass Nib (mission 1005) — isca da missão: Freshwater Arthrolure
+    (47661, new(47695, [], FishTug.Strong, FishHookset.Powerful, Predators: [(47659, 3)])), // Encapsulated Impesctor (mission 1005) — isca da missão: Freshwater Arthrolure
+    (47662, new(47699, [], FishTug.Weak, FishHookset.Precise)), // Shearclaw (mission 1006) — isca da missão: Fused Larva
+    (47663, new(47699, [], FishTug.Weak, FishHookset.Precise)), // Bellows Crab (mission 1006) — isca da missão: Fused Larva
+    (47664, new(47699, [], FishTug.Strong, FishHookset.Powerful)), // Crimplouse (mission 1006) — isca da missão: Fused Larva
+    (47665, new(47699, [], FishTug.Strong, FishHookset.Powerful)), // Garnet Seahorse <- Why are u here, perhaps Specious Shark?! Seems to be confusion in fishcord too.... (mission 1006) — isca da missão: Fused Larva
+    (47666, new(47699, [], FishTug.Legendary, FishHookset.Powerful)), // Confusing Catfusion (mission 1006) — isca da missão: Fused Larva
+    (47667, new(47699, [], FishTug.Legendary, FishHookset.Powerful)), // Fused Animus (mission 1006) — isca da missão: Fused Larva
     (47674, new(47702, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Starfaring Goby (mission 1037)
     (47675, new(47702, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Initiative Trout (mission 1037)
-    (47676, new(0, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Faux Cloudfish (mission 1038) — isca desconhecida na fonte GB
-    (47677, new(0, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Trailing Snailfish (mission 1038) — isca desconhecida na fonte GB
-    (47678, new(0, [], FishTug.Weak, FishHookset.Precise)), // Bursting Anemone (mission 1039) — isca desconhecida na fonte GB
-    (47679, new(0, [], FishTug.Weak, FishHookset.Precise)), // Midnight Impression (mission 1039) — isca desconhecida na fonte GB
-    (47680, new(0, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Blue Starburst (mission 1039) — isca desconhecida na fonte GB
+    (47676, new(47702, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Faux Cloudfish (mission 1038) — isca da missão: Etheirys Ball
+    (47677, new(47702, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Trailing Snailfish (mission 1038) — isca da missão: Etheirys Ball
+    (47678, new(47703, [], FishTug.Weak, FishHookset.Precise)), // Bursting Anemone (mission 1039) — isca da missão: Freshwater Arthrolure
+    (47679, new(47703, [], FishTug.Weak, FishHookset.Precise)), // Midnight Impression (mission 1039) — isca da missão: Freshwater Arthrolure
+    (47680, new(47703, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Blue Starburst (mission 1039) — isca da missão: Freshwater Arthrolure
     (50090, new(50230, [], FishTug.Weak, FishHookset.Precise)), // Voyaging Loach (mission 1320)
     (50091, new(50230, [], FishTug.Strong, FishHookset.Powerful)), // Inverted Trout (mission 1320)
     (50092, new(50230, [], FishTug.Weak, FishHookset.Precise)), // Inverted Whitefish (mission 1320)

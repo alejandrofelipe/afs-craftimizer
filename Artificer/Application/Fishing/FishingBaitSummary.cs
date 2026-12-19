@@ -11,16 +11,14 @@ public static class FishingBaitSummary
     /// <summary>Below this many in the inventory a bait is shown as running low.</summary>
     public const int LowThreshold = 20;
 
-    /// <summary>Distinct non-zero baits of the given fish, in first-seen order.</summary>
-    public static List<uint> Baits(IEnumerable<uint> fishIds, Func<uint, uint> baitOf)
+    /// <summary>Distinct non-zero baits (primary and alternatives) of the given fish, in first-seen order.</summary>
+    public static List<uint> Baits(IEnumerable<uint> fishIds, Func<uint, IEnumerable<uint>> baitsOf)
     {
         var result = new List<uint>();
         foreach (var fishId in fishIds)
-        {
-            var bait = baitOf(fishId);
-            if (bait != 0 && !result.Contains(bait))
-                result.Add(bait);
-        }
+            foreach (var bait in baitsOf(fishId))
+                if (bait != 0 && !result.Contains(bait))
+                    result.Add(bait);
         return result;
     }
 

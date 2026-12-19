@@ -215,25 +215,21 @@ public sealed unsafe partial class FishingHelper
     private void DrawBaitChain(FishCatchInfo info, Vector2 iconSize)
     {
         var gap = 6 * ImGuiHelpers.GlobalScale;
-        var baitItem = LuminaSheets.ItemSheet.GetRowOrDefault(info.BaitItemId);
-        var owned = _state.GetItemCount(info.BaitItemId);
-        var equipped = _state.EquippedBait == info.BaitItemId;
-        var (stateIcon, stateColor) = equipped
-            ? (FontAwesomeIcon.Check, Colors.Good)
-            : owned > 0
-                ? (FontAwesomeIcon.Circle, Colors.TextMuted)
-                : (FontAwesomeIcon.Times, Colors.Bad);
-
-        DrawItemIcon(baitItem?.Icon ?? 0, iconSize);
-        if (ImGui.IsItemHovered())
-            ImGuiUtils.Tooltip(BaitTooltip(info.BaitItemId, equipped, owned));
-        ImGui.SameLine(0, 2 * ImGuiHelpers.GlobalScale);
-        ImGui.AlignTextToFramePadding();
-        using (ImRaii.PushFont(UiBuilder.IconFont))
-        using (ImRaii.PushColor(ImGuiCol.Text, stateColor))
-            ImGui.TextUnformatted(stateIcon.ToIconString());
-        if (ImGui.IsItemHovered())
-            ImGuiUtils.Tooltip(BaitTooltip(info.BaitItemId, equipped, owned));
+        var alts = info.AltBaits ?? [];
+        // Missão que entrega duas iscas: mostra as duas ("/"), já que a fonte não diz qual delas é a certa.
+        var altNote = alts.Length == 0
+            ? null
+            : $"Mission bait: {string.Join(" or ", new[] { info.BaitItemId }.Concat(alts).Select(ItemName))}";
+        DrawBaitWithState(info.BaitItemId, iconSize, altNote);
+        foreach (var alt in alts)
+        {
+            ImGui.SameLine(0, gap);
+            ImGui.AlignTextToFramePadding();
+            using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
+                ImGui.TextUnformatted("/");
+            ImGui.SameLine(0, gap);
+            DrawBaitWithState(alt, iconSize, altNote);
+        }
 
         foreach (var moochId in info.MoochChain)
         {
@@ -249,12 +245,35 @@ public sealed unsafe partial class FishingHelper
         }
     }
 
+    private void DrawBaitWithState(uint baitId, Vector2 iconSize, string? note)
+    {
+        var owned = _state.GetItemCount(baitId);
+        var equipped = _state.EquippedBait == baitId;
+        var (stateIcon, stateColor) = equipped
+            ? (FontAwesomeIcon.Check, Colors.Good)
+            : owned > 0
+                ? (FontAwesomeIcon.Circle, Colors.TextMuted)
+                : (FontAwesomeIcon.Times, Colors.Bad);
+        var tooltip = note == null ? BaitTooltip(baitId, equipped, owned) : $"{BaitTooltip(baitId, equipped, owned)}\n{note}";
+
+        DrawItemIcon(LuminaSheets.ItemSheet.GetRowOrDefault(baitId)?.Icon ?? 0, iconSize);
+        if (ImGui.IsItemHovered())
+            ImGuiUtils.Tooltip(tooltip);
+        ImGui.SameLine(0, 2 * ImGuiHelpers.GlobalScale);
+        ImGui.AlignTextToFramePadding();
+        using (ImRaii.PushFont(UiBuilder.IconFont))
+        using (ImRaii.PushColor(ImGuiCol.Text, stateColor))
+            ImGui.TextUnformatted(stateIcon.ToIconString());
+        if (ImGui.IsItemHovered())
+            ImGuiUtils.Tooltip(tooltip);
+    }
+
     // Barra de iscas do spot: iscas distintas dos peixes visíveis; moldura colorida pelo estoque, clique copia o nome.
     private void DrawSpotBaits(IReadOnlyList<SpotFishEntry> fish)
     {
         var baits = FishingBaitSummary.Baits(
             fish.Select(f => f.Id),
-            id => FishCatchData.Entries.TryGetValue(id, out var info) ? info.BaitItemId : 0);
+            id => FishCatchData.Entries.TryGetValue(id, out var info) ? [info.BaitItemId, .. info.AltBaits ?? []] : []);
         if (baits.Count == 0)
             return;
 
