@@ -50,10 +50,12 @@ public sealed unsafe partial class FishingHelper
 
         if (_spot is { } spot)
         {
-            ImGuiUtils.DrawSectionHeader("This spot", () =>
+            ImGuiUtils.DrawSectionHeader(_spotIsGuess ? "Likely spot" : "This spot", () =>
             {
                 using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
                     ImGui.TextUnformatted(spot.Name);
+                if (_spotIsGuess)
+                    ImGuiUtils.HoveredTooltip("Nearest fishing spot in this zone. Confirmed when you cast your line.");
             });
             foreach (var fish in _spotFish)
             {

@@ -9,6 +9,7 @@ using Dalamud.Bindings.ImGui;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 
 namespace Artificer.Windows;
 
@@ -19,6 +20,7 @@ public sealed unsafe partial class FishingHelper : Window, IDisposable
     private readonly FishingSpotTracker _spotTracker = new();
     private CosmicFishingMission? _mission;
     private FishingSpotInfo? _spot;
+    private bool _spotIsGuess; // spot vindo do palpite por posição (antes do 1º cast), não da mensagem de cast
     private uint _lastNonZeroSpotId;
     private ushort _lastMissionId;
     private bool _autoOpenPending; // latch: aberto em Draw (missao) ate a secao do spot ser realmente desenhada
@@ -85,9 +87,18 @@ public sealed unsafe partial class FishingHelper : Window, IDisposable
             }
         }
 
-        // Spot = o confirmado pelo último cast (LogMessage), visível só enquanto o jogo está em estado de pesca.
-        var castSpot = _spotTracker.Current((ushort)Service.ClientState.TerritoryType);
-        _spot = config.EnableFishingSpotHelper && IsFishing() ? castSpot : null;
+        // Pescando: spot confirmado pelo cast (LogMessage). Antes de lançar, com CanFish: palpite (FishingSpotChooser).
+        _spot = null;
+        _spotIsGuess = false;
+        if (config.EnableFishingSpotHelper)
+        {
+            var territory = (ushort)Service.ClientState.TerritoryType;
+            var castSpot = _spotTracker.Current(territory);
+            var (fishing, canFish) = ReadFishingState();
+            var pos = player.Position;
+            (_spot, _spotIsGuess) = FishingSpotChooser.Choose(fishing, canFish, castSpot, _spotTracker.CastPosition,
+                new Vector2(pos.X, pos.Z), () => FishingSpots.Nearest(territory, pos.X, pos.Z));
+        }
         var spotId = _spot?.RowId ?? 0;
 
         if (_mission == null && _spot == null)
@@ -115,13 +126,14 @@ public sealed unsafe partial class FishingHelper : Window, IDisposable
         return true;
     }
 
-    private static bool IsFishing()
+    // CanFish acende na beira d'água mesmo sem lançar (validado in-game: State=None, CanFish=True).
+    private static (bool Fishing, bool CanFish) ReadFishingState()
     {
         var framework = EventFramework.Instance();
-        if (framework == null)
-            return false;
-        var handler = framework->EventHandlerModule.FishingEventHandler;
-        return handler != null && handler->State != FishingState.None;
+        var handler = framework == null ? null : framework->EventHandlerModule.FishingEventHandler;
+        if (handler == null)
+            return (false, false);
+        return (handler->State != FishingState.None, handler->CanFish);
     }
 
     // Recalculado só quando (spot, missão) muda: lista ordenada de peixes do spot e predadores rastreados.

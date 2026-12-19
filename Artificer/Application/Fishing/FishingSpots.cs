@@ -7,7 +7,7 @@ public static class FishingSpots
 {
     // FishingSpot.Radius é o círculo de exibição do mapa (GatherBuddy: Radius / 7), NÃO a área pescável real —
     // pontos de rio/cidade ficam a 150+ yalms do centro. Por isso o spot atual vem da mensagem de cast
-    // (ByPlaceName); posição só serve como palpite (Current).
+    // (ByPlaceName); posição só serve como palpite (Nearest, ignorando o raio).
     private const float RadiusDivisor = 7f;
 
     // Main/framework thread only (estado estático mutável não é thread-safe).
@@ -29,7 +29,8 @@ public static class FishingSpots
         return FishingSpotLocator.FindByPlaceName(_spots, placeNameId);
     }
 
-    public static FishingSpotInfo? Current(ushort territoryId, float worldX, float worldZ)
+    /// <summary>Nearest spot of the territory to a world position (guess before the first cast).</summary>
+    public static FishingSpotInfo? Nearest(ushort territoryId, float worldX, float worldZ)
     {
         if (territoryId == 0)
             return null;
@@ -40,7 +41,7 @@ public static class FishingSpots
 
         var mx = FishingSpotLocator.WorldToMarker(worldX, _offsetX, _sizeFactor);
         var mz = FishingSpotLocator.WorldToMarker(worldZ, _offsetZ, _sizeFactor);
-        return FishingSpotLocator.FindNearest(_positionedSpots, mx, mz);
+        return FishingSpotLocator.FindNearest(_positionedSpots, mx, mz, requireWithinRadius: false);
     }
 
     private static HashSet<uint> OceanSpotIds()

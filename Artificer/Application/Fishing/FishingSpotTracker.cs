@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 using Artificer.Plugin;
 using Dalamud.Game.Chat;
 
@@ -17,6 +18,9 @@ public sealed class FishingSpotTracker : IDisposable
     private ushort _territory;
     private FishingSpotInfo? _spot;
 
+    /// <summary>World X/Z where the last cast happened (null before the first cast in this territory).</summary>
+    public Vector2? CastPosition { get; private set; }
+
     public FishingSpotTracker() => Service.ChatGui.LogMessage += OnLogMessage;
 
     /// <summary>Spot confirmed by the last cast in <paramref name="territoryId"/>; null if none yet.</summary>
@@ -26,6 +30,7 @@ public sealed class FishingSpotTracker : IDisposable
         {
             _territory = territoryId;
             _spot = null;
+            CastPosition = null;
         }
         return _spot;
     }
@@ -35,6 +40,7 @@ public sealed class FishingSpotTracker : IDisposable
         if (message.LogMessageId != CastLineLogMessageId)
             return;
         _territory = (ushort)Service.ClientState.TerritoryType;
+        CastPosition = Service.Objects.LocalPlayer is { } player ? new Vector2(player.Position.X, player.Position.Z) : null;
         // Buraco não descoberto/PlaceName inválido → sem spot (não mantém o anterior, que seria outro ponto).
         _spot = message.TryGetIntParameter(0, out var placeNameId) && placeNameId > 0
             ? FishingSpots.ByPlaceName(_territory, (uint)placeNameId)
