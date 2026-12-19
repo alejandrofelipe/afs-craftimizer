@@ -18,6 +18,14 @@ public sealed class FishingSpotLocatorTests
     }
 
     [TestMethod]
+    public void MarkerToWorld_IsInverseOfWorldToMarker()
+        => Assert.AreEqual(100f, FishingSpotLocator.MarkerToWorld(FishingSpotLocator.WorldToMarker(100f, -50, 200), -50, 200), 0.001f);
+
+    [TestMethod]
+    public void MarkerToWorld_Center_IsMinusOffset()
+        => Assert.AreEqual(-30f, FishingSpotLocator.MarkerToWorld(1024f, 30, 100), 0.001f);
+
+    [TestMethod]
     public void FindNearest_EmptyList_ReturnsNull()
         => Assert.IsNull(FishingSpotLocator.FindNearest([], 0, 0));
 

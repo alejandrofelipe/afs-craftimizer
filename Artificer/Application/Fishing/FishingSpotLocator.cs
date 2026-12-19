@@ -21,6 +21,10 @@ public static class FishingSpotLocator
     public static float WorldToMarker(float world, short offset, ushort sizeFactor)
         => (world + offset) * (sizeFactor / 100f) + 1024f;
 
+    /// <summary>Map-marker coordinate → world coordinate; exact inverse of <see cref="WorldToMarker"/>.</summary>
+    public static float MarkerToWorld(float marker, short offset, ushort sizeFactor)
+        => (marker - 1024f) / (sizeFactor / 100f) - offset;
+
     /// <summary>
     /// The territory's spot whose <c>PlaceName</c> is <paramref name="placeNameId"/> (as reported by the cast
     /// log message). Null when there is no match or more than one (ambiguous), mirroring AutoHook.
