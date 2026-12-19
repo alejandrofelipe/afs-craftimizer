@@ -1,4 +1,5 @@
 using Artificer.Application.CraftingLists;
+using Artificer.Application.Fishing;
 using Artificer.Data;
 using Artificer.Simulator;
 using Artificer.Simulator.Actions;
@@ -10,6 +11,8 @@ using Dalamud.Plugin;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using SimActionUtils = Artificer.Utils.ActionUtils;
 
 namespace Artificer.Plugin;
@@ -78,6 +81,7 @@ public sealed class Plugin : IDalamudPlugin
         GearWearTracker = new(this);
         CosmicToolTracker = new(this);
         FishingMapMarkers = new(this);
+        WarmUpFishingData();
         CommunityMacros = new();
         CraftingListRepository = new(pluginInterface);
         CraftingListManager = new(CraftingListRepository, this);
@@ -147,6 +151,21 @@ public sealed class Plugin : IDalamudPlugin
             stats.Buffs ?? new(null)
         );
     }
+
+    // O dataset de pesca (~2300 peixes em arrays literais) custa ~60 ms de JIT + montagem no 1º acesso. Sem isto,
+    // o 1º frame de Fisher após carregar paga esse custo na thread de desenho ([HITCH] Long UiBuilder).
+    // Seguro fora da main thread: o construtor estático é puro (sem Dalamud) e o CLR garante execução única.
+    private static void WarmUpFishingData() => _ = Task.Run(() =>
+    {
+        try
+        {
+            RuntimeHelpers.RunClassConstructor(typeof(FishCatchData).TypeHandle);
+        }
+        catch (Exception e)
+        {
+            Log.Warning(e, "Failed to warm up the fishing dataset");
+        }
+    });
 
     [Command(name: "/crafteditor", aliases: "/macroeditor", description: "Open the crafting macro editor.")]
     public void OpenEmptyMacroEditor()

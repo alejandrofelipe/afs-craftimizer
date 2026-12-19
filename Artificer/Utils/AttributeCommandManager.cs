@@ -55,7 +55,7 @@ public sealed class AttributeCommandManager : IDisposable
             if (!RegisteredCommands.Add(command.Name))
                 throw new InvalidOperationException($"Command '{command.Name}' is already registered.");
 
-            Service.CommandManager.RemoveHandler(command.Name);
+            RemoveLeftover(command.Name);
             if (!Service.CommandManager.AddHandler(command.Name, info))
                 throw new InvalidOperationException($"Failed to register command '{command.Name}'.");
 
@@ -64,11 +64,19 @@ public sealed class AttributeCommandManager : IDisposable
                 if (!RegisteredCommands.Add(alias))
                     throw new InvalidOperationException($"Command '{alias}' is already registered.");
 
-                Service.CommandManager.RemoveHandler(alias);
+                RemoveLeftover(alias);
                 if (!Service.CommandManager.AddHandler(alias, aliasInfo))
                     throw new InvalidOperationException($"Failed to register command '{alias}'.");
             }
         }
+    }
+
+    // Sobra de uma inicialização parcial anterior (Dispose não rodou). Remover só se existir: RemoveHandler de
+    // comando inexistente gera [ERR] "Command not found" no log do Dalamud a cada carregamento.
+    private static void RemoveLeftover(string command)
+    {
+        if (Service.CommandManager.Commands.ContainsKey(command))
+            Service.CommandManager.RemoveHandler(command);
     }
 
     public void Dispose()
