@@ -3,7 +3,7 @@
 **Fork mantido por:** alejandrofelipe  
 **Autor original:** Asriel (WorkingRobot)  
 **Repositório original:** https://github.com/WorkingRobot/Craftimizer  
-**Versão atual:** 2.34.0.0 · FFXIV 7.51+ · Dalamud.NET.Sdk 15.0.0
+**Versão atual:** 2.35.0.0 · FFXIV 7.51+ · Dalamud.NET.Sdk 15.0.0
 
 ---
 
@@ -17,7 +17,7 @@ Artificer.UI/          ← Biblioteca de UI compartilhada (sem Dalamud, ImGui.NE
 Artificer.UIStudio/    ← App desktop standalone para testar UI sem o FFXIV rodando
 Artificer.Simulator/   ← Lógica de simulação de crafting (puro C#, sem dependências externas)
 Artificer.Solver/      ← Algoritmos MCTS, genético e Raphael
-Artificer.Test/        ← 456 testes cobrindo Simulator, Solver, listas, fishing e UI
+Artificer.Test/        ← 464 testes cobrindo Simulator, Solver, listas, fishing e UI
 Artificer.Benchmark/   ← Benchmarks de performance do solver
 ```
 
@@ -169,6 +169,7 @@ Parâmetros configuráveis: iterações (até 1.500.000), constante de exploraç
 - **Fishing Helper — completar o Fishing Log:** checkbox **"Hide caught"** na seção do ponto esconde os peixes já registrados no seu Fishing Log (linha "All fish here are in your log" quando não sobra nenhum; a seção da missão sempre mostra tudo). De Fisher, o **mapa principal** marca com ícone nativo a localização aproximada dos **pontos de pesca ainda não descobertos** da zona exibida (hook em `AgentMap.CreateMapMarkers`; toggle em Settings → Fishing). **Barra de iscas** abaixo do nome do ponto: iscas dos peixes visíveis com moldura colorida pelo estoque (vermelho 0 · âmbar < 20 · verde ≥ 20), quantidade sobreposta, destaque na equipada; hover mostra o nome e o clique copia para o clipboard
 - 🐛 Fix: **log limpo e sem travada ao carregar** — o registro de comandos removia "por precaução" comandos ainda inexistentes, gerando 10 `[ERR] Command … not found` a cada carregamento (agora só remove sobras reais de uma inicialização parcial); e o dataset de pesca (~2300 peixes) passou a ser pré-carregado numa thread de fundo, eliminando o `[HITCH] Long UiBuilder` de ~200 ms no primeiro frame de Fisher
 - **Busca com estado vazio:** os dropdowns pesquisáveis (`SearchableCombo`, ex.: adicionar receita numa lista) mostram **"No results"** quando a busca não encontra nada, em vez de uma área vazia que parecia quebrada
+- **Fishing Helper — isca dos peixes de missão Cosmic:** os 97 peixes de missões Cosmic que estavam como "Unknown bait" agora mostram a **isca entregue pela própria missão**, lida das tabelas do jogo (`WKSMissionUnit → WKSMissionSupplyItem → WKSItemInfo → Item`) — exata para 85; nas missões que entregam duas iscas, o cartão e a barra de iscas mostram **as duas** ("Mission bait: X or Y"), sem inventar qual é a certa
 
 ---
 
@@ -202,7 +203,7 @@ UI Studio:
 "C:\Users\aleja\scoop\apps\dotnet-sdk\current\dotnet.exe" run --project Artificer.UIStudio
 ```
 
-Testes (456 testes cobrindo Simulator, Solver, listas, fishing e UI):
+Testes (464 testes cobrindo Simulator, Solver, listas, fishing e UI):
 ```powershell
 "C:\Users\aleja\scoop\apps\dotnet-sdk\current\dotnet.exe" test
 ```
