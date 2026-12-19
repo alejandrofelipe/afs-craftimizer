@@ -3,7 +3,7 @@
 **Fork mantido por:** alejandrofelipe  
 **Autor original:** Asriel (WorkingRobot)  
 **Repositório original:** https://github.com/WorkingRobot/Craftimizer  
-**Versão atual:** 2.33.1.0 · FFXIV 7.51+ · Dalamud.NET.Sdk 15.0.0
+**Versão atual:** 2.34.0.0 · FFXIV 7.51+ · Dalamud.NET.Sdk 15.0.0
 
 ---
 
@@ -168,6 +168,7 @@ Parâmetros configuráveis: iterações (até 1.500.000), constante de exploraç
 - **Fishing Helper v2 — todos os pontos de pesca do jogo:** a janela agora também funciona em **qualquer ponto de pesca de mundo aberto** (ARR → Dawntrail; Ocean Fishing fica para a v3), listando os peixes do ponto em collapses com isca/mooch, tug, hookset, Multi Hook/Lure/Snagging e **horário Eorzeano + clima** como texto. O ponto é identificado pela **mensagem de cast** (id do PlaceName, independente de idioma — mesmo método do AutoHook) e, antes do primeiro cast, aparece como **"Likely spot"** (ponto mais próximo da zona) quando você está na beira d'água. **Progresso dos requisitos:** estado da isca (equipada / no inventário / ausente) e contagem de predadores para Fisher's Intuition com barra de progresso (mooch não zera). Dataset de captura ampliado para **2327 peixes** (derivado do GatherBuddy, Apache-2.0). Nova aba **Settings → Fishing** com toggles independentes para o helper de missão cosmic e o de pontos de pesca
 - **Fishing Helper — completar o Fishing Log:** checkbox **"Hide caught"** na seção do ponto esconde os peixes já registrados no seu Fishing Log (linha "All fish here are in your log" quando não sobra nenhum; a seção da missão sempre mostra tudo). De Fisher, o **mapa principal** marca com ícone nativo a localização aproximada dos **pontos de pesca ainda não descobertos** da zona exibida (hook em `AgentMap.CreateMapMarkers`; toggle em Settings → Fishing). **Barra de iscas** abaixo do nome do ponto: iscas dos peixes visíveis com moldura colorida pelo estoque (vermelho 0 · âmbar < 20 · verde ≥ 20), quantidade sobreposta, destaque na equipada; hover mostra o nome e o clique copia para o clipboard
 - 🐛 Fix: **log limpo e sem travada ao carregar** — o registro de comandos removia "por precaução" comandos ainda inexistentes, gerando 10 `[ERR] Command … not found` a cada carregamento (agora só remove sobras reais de uma inicialização parcial); e o dataset de pesca (~2300 peixes) passou a ser pré-carregado numa thread de fundo, eliminando o `[HITCH] Long UiBuilder` de ~200 ms no primeiro frame de Fisher
+- **Busca com estado vazio:** os dropdowns pesquisáveis (`SearchableCombo`, ex.: adicionar receita numa lista) mostram **"No results"** quando a busca não encontra nada, em vez de uma área vazia que parecia quebrada
 
 ---
 
