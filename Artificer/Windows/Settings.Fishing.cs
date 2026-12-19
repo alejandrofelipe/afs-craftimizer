@@ -33,6 +33,14 @@ public sealed partial class Settings
             ref isDirty
         );
 
+        DrawOption(
+            "Undiscovered spots on map",
+            "While on Fisher, marks the approximate location of fishing spots you haven't discovered yet on the main map.",
+            Config.ShowUndiscoveredFishingSpotsOnMap,
+            v => Config.ShowUndiscoveredFishingSpotsOnMap = v,
+            ref isDirty
+        );
+
         if (isDirty)
             Config.Save();
     }

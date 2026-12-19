@@ -45,6 +45,7 @@ public sealed class Plugin : IDalamudPlugin
     public Hooks Hooks { get; }
     public GearWearTracker GearWearTracker { get; }
     public CosmicToolTracker CosmicToolTracker { get; }
+    public FishingMapMarkers FishingMapMarkers { get; }
     public CommunityMacros CommunityMacros { get; }
     public Ipc Ipc { get; }
     public CraftingListRepository CraftingListRepository { get; }
@@ -76,6 +77,7 @@ public sealed class Plugin : IDalamudPlugin
         Hooks = new(this);
         GearWearTracker = new(this);
         CosmicToolTracker = new(this);
+        FishingMapMarkers = new(this);
         CommunityMacros = new();
         CraftingListRepository = new(pluginInterface);
         CraftingListManager = new(CraftingListRepository, this);
@@ -249,6 +251,7 @@ public sealed class Plugin : IDalamudPlugin
         Hooks.Dispose();
         GearWearTracker.Dispose();
         CosmicToolTracker.Dispose();
+        FishingMapMarkers.Dispose();
         CosmicTrackerWindow.Dispose();
         CraftingListWindow.Dispose();
         CraftingListAddWindow.Dispose();
