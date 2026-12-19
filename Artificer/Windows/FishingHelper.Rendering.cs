@@ -69,6 +69,7 @@ public sealed unsafe partial class FishingHelper
             IReadOnlyList<SpotFishEntry> shown = _plugin.Configuration.FishingHideCaught
                 ? FishingLogFilter.Visible(_spotFish, f => f.Id, true, FishingLog.IsCaught)
                 : _spotFish;
+            DrawSpotBaits(shown);
             if (shown.Count == 0 && _spotFish.Length > 0)
             {
                 using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
@@ -245,6 +246,68 @@ public sealed unsafe partial class FishingHelper
             DrawItemIcon(moochItem?.Icon ?? 0, iconSize);
             if (ImGui.IsItemHovered())
                 ImGuiUtils.Tooltip($"Mooch: {ItemName(moochId)}");
+        }
+    }
+
+    // Barra de iscas do spot: iscas distintas dos peixes visíveis; moldura colorida pelo estoque, clique copia o nome.
+    private void DrawSpotBaits(IReadOnlyList<SpotFishEntry> fish)
+    {
+        var baits = FishingBaitSummary.Baits(
+            fish.Select(f => f.Id),
+            id => FishCatchData.Entries.TryGetValue(id, out var info) ? info.BaitItemId : 0);
+        if (baits.Count == 0)
+            return;
+
+        var scale = ImGuiHelpers.GlobalScale;
+        var size = new Vector2(ImGui.GetFrameHeight() * 1.25f);
+        var pad = new Vector2(3 * scale);
+        var drawList = ImGui.GetWindowDrawList();
+        for (var i = 0; i < baits.Count; i++)
+        {
+            var baitId = baits[i];
+            if (i > 0)
+            {
+                ImGui.SameLine(0, 4 * scale);
+                if (ImGui.GetContentRegionAvail().X < size.X)
+                    ImGui.NewLine();
+            }
+
+            var owned = _state.GetItemCount(baitId);
+            var equipped = _state.EquippedBait == baitId;
+            var stockColor = FishingBaitSummary.Stock(owned) switch
+            {
+                BaitStock.Out => Colors.Bad,
+                BaitStock.Low => Colors.Durability,
+                _             => Colors.Good,
+            };
+
+            var pos = ImGui.GetCursorScreenPos();
+            using (ImRaii.PushId((int)baitId))
+            {
+                if (ImGui.InvisibleButton("bait", size))
+                {
+                    ImGui.SetClipboardText(ItemName(baitId));
+                    _copiedBaitId = baitId;
+                    _copiedBaitAt = ImGui.GetTime();
+                }
+            }
+            var hovered = ImGui.IsItemHovered();
+
+            var iconId = LuminaSheets.ItemSheet.GetRowOrDefault(baitId)?.Icon ?? 0;
+            if (iconId != 0)
+                drawList.AddImage(_plugin.IconManager.GetIconCached(iconId).Handle, pos + pad, pos + size - pad);
+            drawList.AddRect(pos, pos + size, ImGui.GetColorU32(stockColor), 3 * scale, ImDrawFlags.None, (equipped ? 3f : 1.5f) * scale);
+
+            var count = owned.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var countPos = pos + size - ImGui.CalcTextSize(count) - new Vector2(2 * scale, 1 * scale);
+            drawList.AddText(countPos + new Vector2(1 * scale), ImGui.GetColorU32(new Vector4(0, 0, 0, 1)), count);
+            drawList.AddText(countPos, ImGui.GetColorU32(stockColor), count);
+
+            if (hovered)
+            {
+                var copied = _copiedBaitId == baitId && ImGui.GetTime() - _copiedBaitAt < 1.5;
+                ImGuiUtils.Tooltip(copied ? "Copied" : $"{BaitTooltip(baitId, equipped, owned)}\nClick to copy the name");
+            }
         }
     }
 

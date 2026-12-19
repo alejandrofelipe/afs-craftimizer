@@ -27,6 +27,8 @@ public sealed unsafe partial class FishingHelper : Window, IDisposable
     private uint _cacheSpotId;
     private ushort _cacheMissionId;
     private SpotFishEntry[] _spotFish = [];
+    private uint _copiedBaitId;
+    private double _copiedBaitAt = double.MinValue;
     private uint[] _trackedPredators = [];
     private bool ShouldOpen { get; set; }
 
