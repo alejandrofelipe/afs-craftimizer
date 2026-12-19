@@ -20,24 +20,34 @@ public sealed unsafe class FishingMapMarkers : IDisposable
     private const uint FisherClassJobId = 18;
     private const uint MarkerIconId = 60465;
 
-    private delegate void CreateMapMarkersDelegate(AgentMap* agent, bool omitAetherytes);
+    // byte, não bool: bool gerenciado usa marshaling Win32 BOOL (4 bytes) e pode ler lixo dos bits altos.
+    private delegate void CreateMapMarkersDelegate(AgentMap* agent, byte omitAetherytes);
 
     private readonly global::Artificer.Plugin.Plugin _plugin;
-    private readonly Hook<CreateMapMarkersDelegate> _hook;
-    // Texto do marcador (UTF-8, null-terminated) por spot, alocado uma vez; o jogo guarda o ponteiro.
-    private readonly Dictionary<uint, nint> _texts = [];
+    private readonly Hook<CreateMapMarkersDelegate>? _hook;
+    // Texto do marcador (UTF-8, null-terminated) por spot, alocado uma vez. O jogo guarda o ponteiro cru
+    // (MapMarkerBase.Subtext) até reconstruir o mapa, então os buffers NUNCA são liberados — nem no Dispose —
+    // para não deixar ponteiro pendurado após unload/reload. Custo: poucos KB, limitado pela sheet.
+    private static readonly Dictionary<uint, nint> Texts = [];
 
     public FishingMapMarkers(global::Artificer.Plugin.Plugin plugin)
     {
         _plugin = plugin;
-        _hook = Service.GameInteropProvider.HookFromAddress<CreateMapMarkersDelegate>(
-            (nint)AgentMap.MemberFunctionPointers.CreateMapMarkers, Detour);
-        _hook.Enable();
+        try
+        {
+            _hook = Service.GameInteropProvider.HookFromAddress<CreateMapMarkersDelegate>(
+                (nint)AgentMap.MemberFunctionPointers.CreateMapMarkers, Detour);
+            _hook.Enable();
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "[FishingMapMarkers] Could not hook AgentMap.CreateMapMarkers — undiscovered spot markers disabled");
+        }
     }
 
-    private void Detour(AgentMap* agent, bool omitAetherytes)
+    private void Detour(AgentMap* agent, byte omitAetherytes)
     {
-        _hook.Original(agent, omitAetherytes);
+        _hook!.Original(agent, omitAetherytes);
         try
         {
             AddUndiscoveredSpots(agent);
@@ -58,7 +68,14 @@ public sealed unsafe class FishingMapMarkers : IDisposable
         if (playerState == null || !playerState->IsLoaded)
             return;
 
-        var (spots, offsetX, offsetZ, sizeFactor) = FishingSpots.Positioned((ushort)agent->SelectedTerritoryId);
+        // As coordenadas dos spots usam o mapa padrão do território; outro mapa exibido (sub-mapa, região)
+        // tem outra escala/offset e deslocaria os ícones.
+        var territoryId = agent->SelectedTerritoryId;
+        if (LuminaSheets.TerritoryTypeSheet.GetRowOrDefault(territoryId) is not { } territory
+            || territory.Map.RowId != agent->SelectedMapId)
+            return;
+
+        var (spots, offsetX, offsetZ, sizeFactor) = FishingSpots.Positioned((ushort)territoryId);
         if (spots.Count == 0 || sizeFactor == 0)
             return;
 
@@ -75,18 +92,12 @@ public sealed unsafe class FishingMapMarkers : IDisposable
         }
     }
 
-    private nint Text(FishingSpotInfo spot)
+    private static nint Text(FishingSpotInfo spot)
     {
-        if (!_texts.TryGetValue(spot.RowId, out var text))
-            _texts[spot.RowId] = text = Marshal.StringToCoTaskMemUTF8($"{spot.Name} (undiscovered)");
+        if (!Texts.TryGetValue(spot.RowId, out var text))
+            Texts[spot.RowId] = text = Marshal.StringToCoTaskMemUTF8($"{spot.Name} (undiscovered)");
         return text;
     }
 
-    public void Dispose()
-    {
-        _hook.Dispose();
-        foreach (var text in _texts.Values)
-            Marshal.FreeCoTaskMem(text);
-        _texts.Clear();
-    }
+    public void Dispose() => _hook?.Dispose();
 }
