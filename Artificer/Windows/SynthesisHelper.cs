@@ -303,7 +303,7 @@ public sealed unsafe partial class SynthesisHelper : Window, IDisposable
 
         DrawMacroExecutionProgress();
 
-        if (Session.SolverSnapshots.Any())
+        if (Session.SolverSnapshots.Count > 0)
         {
             ImGuiHelpers.ScaledDummy(2);
             PluginImGuiUtils.DrawSolverProgressArea(
