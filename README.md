@@ -3,7 +3,7 @@
 **Fork mantido por:** alejandrofelipe  
 **Autor original:** Asriel (WorkingRobot)  
 **Repositório original:** https://github.com/WorkingRobot/Craftimizer  
-**Versão atual:** 2.32.0.0 · FFXIV 7.51+ · Dalamud.NET.Sdk 15.0.0
+**Versão atual:** 2.33.0.0 · FFXIV 7.51+ · Dalamud.NET.Sdk 15.0.0
 
 ---
 
@@ -17,7 +17,7 @@ Artificer.UI/          ← Biblioteca de UI compartilhada (sem Dalamud, ImGui.NE
 Artificer.UIStudio/    ← App desktop standalone para testar UI sem o FFXIV rodando
 Artificer.Simulator/   ← Lógica de simulação de crafting (puro C#, sem dependências externas)
 Artificer.Solver/      ← Algoritmos MCTS, genético e Raphael
-Artificer.Test/        ← 440 testes cobrindo Simulator, Solver, listas, fishing e UI
+Artificer.Test/        ← 456 testes cobrindo Simulator, Solver, listas, fishing e UI
 Artificer.Benchmark/   ← Benchmarks de performance do solver
 ```
 
@@ -166,6 +166,7 @@ Parâmetros configuráveis: iterações (até 1.500.000), constante de exploraç
 - ♻️ Refactor: os dois maiores arquivos do projeto foram divididos em **partials por domínio** (seguindo a convenção do `MacroEditor`) — `CraftingHelper.cs` (1690 → 692 linhas: `.BestMacro`/`.Stats`/`.CraftStatus`) e `CraftingListDetailWindow.cs` (1064 → 219: `.DataLoading`/`.Rendering`). **Move puro, sem mudança de comportamento** (verificado por build 0-warnings + 385 testes; cada método movido byte-idêntico)
 - **Fishing Helper para Cosmic Exploration (FSH):** nova janela que abre sozinha quando você está de Fisher com missão cosmic ativa e mostra, por peixe exigido, a **cadeia de isca/mooch** (ícones + tooltips), o **tug** (`!`/`!!`/`!!!`) e o **hookset** requerido, com badges de Multi Hook ×N / Lure / Intuition. Os peixes da missão vêm das sheets do próprio jogo (`WKSMissionUnit → MissionToDo → Item`, com gate pelo job da missão); os dados de captura de **738 peixes** das 3 luas são embarcados (derivados do GatherBuddy, Apache-2.0) — lacunas da própria fonte aparecem honestamente como "isca desconhecida". Fecha ao reportar/abandonar/trocar de job; toggle em Settings → Crafting Log
 - **Fishing Helper v2 — todos os pontos de pesca do jogo:** a janela agora também funciona em **qualquer ponto de pesca de mundo aberto** (ARR → Dawntrail; Ocean Fishing fica para a v3), listando os peixes do ponto em collapses com isca/mooch, tug, hookset, Multi Hook/Lure/Snagging e **horário Eorzeano + clima** como texto. O ponto é identificado pela **mensagem de cast** (id do PlaceName, independente de idioma — mesmo método do AutoHook) e, antes do primeiro cast, aparece como **"Likely spot"** (ponto mais próximo da zona) quando você está na beira d'água. **Progresso dos requisitos:** estado da isca (equipada / no inventário / ausente) e contagem de predadores para Fisher's Intuition com barra de progresso (mooch não zera). Dataset de captura ampliado para **2327 peixes** (derivado do GatherBuddy, Apache-2.0). Nova aba **Settings → Fishing** com toggles independentes para o helper de missão cosmic e o de pontos de pesca
+- **Fishing Helper — completar o Fishing Log:** checkbox **"Hide caught"** na seção do ponto esconde os peixes já registrados no seu Fishing Log (linha "All fish here are in your log" quando não sobra nenhum; a seção da missão sempre mostra tudo). De Fisher, o **mapa principal** marca com ícone nativo a localização aproximada dos **pontos de pesca ainda não descobertos** da zona exibida (hook em `AgentMap.CreateMapMarkers`; toggle em Settings → Fishing). **Barra de iscas** abaixo do nome do ponto: iscas dos peixes visíveis com moldura colorida pelo estoque (vermelho 0 · âmbar < 20 · verde ≥ 20), quantidade sobreposta, destaque na equipada; hover mostra o nome e o clique copia para o clipboard
 
 ---
 
@@ -199,7 +200,7 @@ UI Studio:
 "C:\Users\aleja\scoop\apps\dotnet-sdk\current\dotnet.exe" run --project Artificer.UIStudio
 ```
 
-Testes (440 testes cobrindo Simulator, Solver, listas, fishing e UI):
+Testes (456 testes cobrindo Simulator, Solver, listas, fishing e UI):
 ```powershell
 "C:\Users\aleja\scoop\apps\dotnet-sdk\current\dotnet.exe" test
 ```
