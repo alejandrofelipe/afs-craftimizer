@@ -138,9 +138,18 @@ public static partial class ImGuiUtils
 
                 using (var scrollingRegion = ImRaii.Child("scrollingRegion", new Vector2(size.X, size.Y * 10), false, ImGuiWindowFlags.HorizontalScrollbar))
                 {
+                    // Lista trocada atomicamente pelo filtro em background: lê uma vez por frame.
+                    var filtered = data.filteredItems;
+                    if (filtered.Count == 0)
+                    {
+                        // Empty-state: "sem resultado" precisa ser visualmente distinto de "lista quebrada".
+                        using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
+                            ImGui.TextUnformatted("No results");
+                    }
+
                     T? _selectedItem = default;
                     var height = ImGui.GetTextLineHeightWithSpacing();
-                    var r = ListClip(data.filteredItems, height, t =>
+                    var r = ListClip(filtered, height, t =>
                     {
                         var name = getString(t);
                         using (var selectFont = ImRaii.PushFont(selectableFont))
