@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Artificer.Plugin;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 
@@ -15,20 +17,26 @@ public static unsafe class FishingLog
     /// </summary>
     public static bool IsCaught(uint fishItemId)
     {
-        if (!FishParameterByItem().TryGetValue(fishItemId, out var rowId))
-            return false;
         var player = PlayerState.Instance();
-        return player != null && player->IsLoaded && player->IsFishCaught(rowId);
+        return player != null && player->IsLoaded
+            && IsCaught(fishItemId, FishParameterByItem(), row => player->IsFishCaught(row));
+    }
+
+    /// <summary>Pure core of <see cref="IsCaught(uint)"/>: item → FishParameter row → caught bit.</summary>
+    public static bool IsCaught(uint fishItemId, IReadOnlyDictionary<uint, uint> fishParameterByItem, Func<uint, bool> isRowCaught)
+        => fishParameterByItem.TryGetValue(fishItemId, out var rowId) && isRowCaught(rowId);
+
+    /// <summary>Item id → FishParameter row, only for rows in the log with an item; the first row wins.</summary>
+    public static Dictionary<uint, uint> BuildFishParameterIndex(IEnumerable<(uint RowId, uint ItemId, bool IsInLog)> rows)
+    {
+        var map = new Dictionary<uint, uint>();
+        foreach (var (rowId, itemId, isInLog) in rows)
+            if (isInLog && itemId != 0)
+                map.TryAdd(itemId, rowId);
+        return map;
     }
 
     private static Dictionary<uint, uint> FishParameterByItem()
-    {
-        if (_fishParameterByItem != null)
-            return _fishParameterByItem;
-        var map = new Dictionary<uint, uint>();
-        foreach (var row in LuminaSheets.FishParameterSheet)
-            if (row.IsInLog && row.Item.RowId != 0)
-                map.TryAdd(row.Item.RowId, row.RowId);
-        return _fishParameterByItem = map;
-    }
+        => _fishParameterByItem ??= BuildFishParameterIndex(
+            LuminaSheets.FishParameterSheet.Select(r => (r.RowId, r.Item.RowId, r.IsInLog)));
 }

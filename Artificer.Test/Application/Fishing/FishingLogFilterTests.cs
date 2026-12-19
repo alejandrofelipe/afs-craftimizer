@@ -42,8 +42,8 @@ public sealed class FishingLogFilterTests
         => CollectionAssert.AreEqual(new List<uint> { 5, 7 }, FishingLogFilter.Visible<uint>([5, 6, 7], x => x, true, id => id == 6));
 
     [TestMethod]
-    public void Visible_FishNotInLog_NeverHidden()
-        // FishingLog.IsCaught responde false para peixe sem entrada no log (ex.: peixe de missão) → nunca some.
+    public void Visible_NotCaught_EntryKept()
+        // Predicado false → a entrada fica (o caso "peixe fora do log" é coberto em FishingLogTests).
         => CollectionAssert.AreEqual(new List<uint> { 99 }, FishingLogFilter.Visible<uint>([99, 6], x => x, true, id => id == 6));
 
     [TestMethod]

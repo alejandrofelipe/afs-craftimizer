@@ -24,6 +24,7 @@ public sealed unsafe partial class FishingHelper : Window, IDisposable
     private uint _lastNonZeroSpotId;
     private ushort _lastMissionId;
     private bool _autoOpenPending; // latch: aberto em Draw (missao) ate a secao do spot ser realmente desenhada
+    private readonly FishAutoOpen _autoOpen = new(); // headers de missão pendentes de abrir (sobrevive ao Hide caught)
     private uint _cacheSpotId;
     private ushort _cacheMissionId;
     private SpotFishEntry[] _spotFish = [];

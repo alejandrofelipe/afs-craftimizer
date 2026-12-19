@@ -79,16 +79,25 @@ public sealed unsafe class FishingMapMarkers : IDisposable
         if (spots.Count == 0 || sizeFactor == 0)
             return;
 
+        // Defensivo: o Original reconstrói a lista (validado: 2 chamadas por abertura sem duplicar), mas se algum
+        // caminho não resetar, nossos ponteiros de texto (fixos por spot) já estariam no mapa — não re-adicionar.
+        var existing = new HashSet<nint>();
+        foreach (ref readonly var marker in agent->MapMarkers[..agent->MapMarkerCount])
+            existing.Add((nint)marker.MapMarker.Subtext.Value);
+
         var unlocked = playerState->UnlockedFishingSpots;
         foreach (var spot in spots)
         {
             if (!FishingLogFilter.IsUndiscovered(unlocked, spot.RowId))
                 continue;
+            var text = Text(spot);
+            if (existing.Contains(text))
+                continue;
             var world = new Vector3(
                 FishingSpotLocator.MarkerToWorld(spot.X, offsetX, sizeFactor),
                 0,
                 FishingSpotLocator.MarkerToWorld(spot.Z, offsetZ, sizeFactor));
-            agent->AddMapMarker(world, MarkerIconId, 0, (byte*)Text(spot), 3, 0);
+            agent->AddMapMarker(world, MarkerIconId, 0, (byte*)text, 3, 0);
         }
     }
 

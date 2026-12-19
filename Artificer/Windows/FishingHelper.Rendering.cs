@@ -56,14 +56,7 @@ public sealed unsafe partial class FishingHelper
                     ImGui.TextUnformatted(spot.Name);
                 if (_spotIsGuess)
                     ImGuiUtils.HoveredTooltip("Nearest fishing spot in this zone. Confirmed when you cast your line.");
-                ImGui.SameLine();
-                var hideCaught = _plugin.Configuration.FishingHideCaught;
-                if (ImGui.Checkbox("Hide caught", ref hideCaught))
-                {
-                    _plugin.Configuration.FishingHideCaught = hideCaught;
-                    _plugin.Configuration.Save();
-                }
-                ImGuiUtils.HoveredTooltip("Hide fish already registered in your Fishing Log.");
+                DrawHideCaughtCheckbox();
             });
             // Sem alocação por frame com o filtro desligado; ligado, a lista é pequena (peixes do spot).
             IReadOnlyList<SpotFishEntry> shown = _plugin.Configuration.FishingHideCaught
@@ -75,9 +68,15 @@ public sealed unsafe partial class FishingHelper
                 using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
                     ImGui.TextUnformatted("All fish here are in your log");
             }
+            if (_autoOpenPending)
+            {
+                // Arma por peixe: um header de missão escondido pelo filtro abre quando reaparecer.
+                _autoOpen.Arm(_spotFish.Where(f => f.IsMission).Select(f => f.Id));
+                _autoOpenPending = false; // seção do spot realmente desenhada: consome o gatilho
+            }
             foreach (var fish in shown)
             {
-                if (fish.IsMission && _autoOpenPending)
+                if (fish.IsMission && _autoOpen.TakeOpen(fish.Id))
                     ImGui.SetNextItemOpen(true, ImGuiCond.Always);
                 var open = ImGui.CollapsingHeader(fish.Label);
                 if (fish.IsMission)
@@ -91,8 +90,32 @@ public sealed unsafe partial class FishingHelper
                         DrawFishCard(fish.Id, fish.Name, fish.Icon, 0);
                 }
             }
-            _autoOpenPending = false; // seção do spot realmente desenhada: consome o latch
         }
+    }
+
+    // Checkbox compacto (FramePadding.Y 0 = altura de texto, alinhado ao label do header), alinhado à direita;
+    // se o nome do spot não deixar espaço, quebra para a linha de baixo em vez de estourar a janela.
+    private void DrawHideCaughtCheckbox()
+    {
+        const string label = "Hide caught";
+        var style = ImGui.GetStyle();
+        using var padding = ImRaii.PushStyle(ImGuiStyleVar.FramePadding, new Vector2(style.FramePadding.X, 0));
+        var width = ImGui.GetFrameHeight() + style.ItemInnerSpacing.X + ImGui.CalcTextSize(label).X;
+
+        ImGui.SameLine();
+        var avail = ImGui.GetContentRegionAvail().X;
+        if (avail >= width)
+            ImGui.SetCursorPosX(ImGui.GetCursorPosX() + avail - width);
+        else
+            ImGui.NewLine();
+
+        var hideCaught = _plugin.Configuration.FishingHideCaught;
+        if (ImGui.Checkbox(label, ref hideCaught))
+        {
+            _plugin.Configuration.FishingHideCaught = hideCaught;
+            _plugin.Configuration.Save();
+        }
+        ImGuiUtils.HoveredTooltip("Hide fish already registered in your Fishing Log.");
     }
 
     private void DrawFishCard(uint itemId, string name, ushort iconId, int quantity)
