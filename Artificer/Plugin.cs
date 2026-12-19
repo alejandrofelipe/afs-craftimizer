@@ -152,20 +152,42 @@ public sealed class Plugin : IDalamudPlugin
         );
     }
 
-    // O dataset de pesca (~2300 peixes em arrays literais) custa ~60 ms de JIT + montagem no 1º acesso. Sem isto,
-    // o 1º frame de Fisher após carregar paga esse custo na thread de desenho ([HITCH] Long UiBuilder).
-    // Seguro fora da main thread: o construtor estático é puro (sem Dalamud) e o CLR garante execução única.
+    // Primeiro desenho da janela de pesca pagava ~200 ms na thread de desenho ([HITCH] Long UiBuilder):
+    // dataset (~2300 peixes em arrays literais, ~60 ms de JIT + montagem), índice do Fishing Log (sheet FishParameter)
+    // e JIT do código de desenho. Tudo isso é antecipado numa thread de fundo no load do plugin.
+    // Seguro fora da main thread: construtor estático puro (CLR garante execução única), Lazy thread-safe sobre leitura
+    // de sheet Lumina (já lida em background no MacroEditor) e PrepareMethod (só compila, não executa).
     private static void WarmUpFishingData() => _ = Task.Run(() =>
     {
         try
         {
             RuntimeHelpers.RunClassConstructor(typeof(FishCatchData).TypeHandle);
+            FishingLog.WarmUp();
+            PrepareMethods(typeof(FishingHelper));
         }
         catch (Exception e)
         {
-            Log.Warning(e, "Failed to warm up the fishing dataset");
+            Log.Warning(e, "Failed to warm up the fishing data");
         }
     });
+
+    private static void PrepareMethods(Type type)
+    {
+        const BindingFlags all = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+        foreach (var method in type.GetMethods(all))
+        {
+            if (method.IsAbstract || method.ContainsGenericParameters)
+                continue;
+            try
+            {
+                RuntimeHelpers.PrepareMethod(method.MethodHandle);
+            }
+            catch (Exception)
+            {
+                // Melhor esforço: método que não compila antecipado (ex.: P/Invoke) só cai no JIT normal.
+            }
+        }
+    }
 
     [Command(name: "/crafteditor", aliases: "/macroeditor", description: "Open the crafting macro editor.")]
     public void OpenEmptyMacroEditor()

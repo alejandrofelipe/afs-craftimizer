@@ -6,10 +6,16 @@ using FFXIVClientStructs.FFXIV.Client.Game.UI;
 
 namespace Artificer.Application.Fishing;
 
-/// <summary>Reads the player's Fishing Log (caught fish). Main/framework thread only.</summary>
+/// <summary>Reads the player's Fishing Log (caught fish). <see cref="IsCaught(uint)"/>: main/framework thread only.</summary>
 public static unsafe class FishingLog
 {
-    private static Dictionary<uint, uint>? _fishParameterByItem;
+    // Thread-safe: montado pelo warm-up em background no load do plugin (ou no 1º uso, o que vier antes).
+    private static readonly Lazy<Dictionary<uint, uint>> FishParameterByItemLazy = new(
+        () => BuildFishParameterIndex(LuminaSheets.FishParameterSheet.Select(r => (r.RowId, r.Item.RowId, r.IsInLog))),
+        System.Threading.LazyThreadSafetyMode.ExecutionAndPublication);
+
+    /// <summary>Builds the item → FishParameter index ahead of time (safe from any thread).</summary>
+    public static void WarmUp() => _ = FishParameterByItemLazy.Value;
 
     /// <summary>
     /// True when the fish is registered in the player's Fishing Log. Fish without a log entry
@@ -36,7 +42,5 @@ public static unsafe class FishingLog
         return map;
     }
 
-    private static Dictionary<uint, uint> FishParameterByItem()
-        => _fishParameterByItem ??= BuildFishParameterIndex(
-            LuminaSheets.FishParameterSheet.Select(r => (r.RowId, r.Item.RowId, r.IsInLog)));
+    private static Dictionary<uint, uint> FishParameterByItem() => FishParameterByItemLazy.Value;
 }
