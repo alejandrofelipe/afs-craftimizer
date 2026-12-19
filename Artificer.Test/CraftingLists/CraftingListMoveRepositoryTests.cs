@@ -71,8 +71,8 @@ public class CraftingListMoveRepositoryTests
                 var dstProgress = repo.GetProgressForList(dst);
                 CollectionAssert.AreEquivalent(new uint[] { 300 }, srcProgress.Select(p => p.ItemId).ToArray());
                 CollectionAssert.AreEquivalent(new uint[] { 100 }, dstProgress.Select(p => p.ItemId).ToArray());
-                Assert.IsFalse(srcProgress.Any(p => p.ItemId == 100));  // órfão removido
-                Assert.IsFalse(dstProgress.Any(p => p.ItemId == 200));  // órfão removido
+                Assert.IsFalse(srcProgress.Exists(p => p.ItemId == 100));  // órfão removido
+                Assert.IsFalse(dstProgress.Exists(p => p.ItemId == 200));  // órfão removido
 
                 var srcList = repo.GetList(src)!;
                 var dstList = repo.GetList(dst)!;
@@ -184,7 +184,7 @@ public class CraftingListMoveRepositoryTests
                 var item100 = progress.First(p => p.ItemId == 100);
                 Assert.AreEqual(5, item100.QuantityNeeded);
                 Assert.AreEqual(3, item100.QuantityCollected);
-                Assert.IsFalse(progress.Any(p => p.ItemId == 200));  // órfão removido
+                Assert.IsFalse(progress.Exists(p => p.ItemId == 200));  // órfão removido
             }
         }
         finally { SqliteConnection.ClearAllPools(); File.Delete(path); }
@@ -247,7 +247,7 @@ public class CraftingListMoveRepositoryTests
                 // Zero órfãos.
                 Assert.AreEqual(1, srcProgress.Count);
                 Assert.AreEqual(1, dstProgress.Count);
-                Assert.IsFalse(srcProgress.Any(p => p.ItemId == 999));
+                Assert.IsFalse(srcProgress.Exists(p => p.ItemId == 999));
             }
         }
         finally { SqliteConnection.ClearAllPools(); File.Delete(path); }

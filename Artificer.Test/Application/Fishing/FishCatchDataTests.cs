@@ -63,7 +63,7 @@ public sealed class FishCatchDataTests
     {
         var info = FishCatchData.Entries[fishId];
         Assert.AreEqual(bait, info.BaitItemId);
-        CollectionAssert.AreEqual(alt == 0 ? new uint[0] : new[] { alt }, info.AltBaits ?? []);
+        CollectionAssert.AreEqual(alt == 0 ? System.Array.Empty<uint>() : new[] { alt }, info.AltBaits ?? []);
     }
 
     [TestMethod]
