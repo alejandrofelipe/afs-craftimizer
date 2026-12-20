@@ -32,6 +32,7 @@ public sealed class Plugin : IDalamudPlugin
     public CraftingHelper RecipeNoteWindow { get; }
     public SynthesisHelper SynthHelperWindow { get; }
     public FishingHelper FishingHelperWindow { get; }
+    public OceanScheduleWindow OceanScheduleWindow { get; }
     public MacroLibrary ListWindow { get; private set; }
     public MacroEditor? EditorWindow { get; private set; }
     public MacroClipboard? ClipboardWindow { get; private set; }
@@ -106,6 +107,7 @@ public sealed class Plugin : IDalamudPlugin
         RecipeNoteWindow = new(this);
         SynthHelperWindow = new(this);
         FishingHelperWindow = new(this);
+        OceanScheduleWindow = new(this);
         ListWindow = new(this);
         CosmicTrackerWindow = new(this);
         CraftingListWindow = new(this);
@@ -228,6 +230,13 @@ public sealed class Plugin : IDalamudPlugin
         SettingsWindow.SelectTab(selectedTabLabel);
     }
 
+    [Command(name: "/oceanschedule", description: "Open the Ocean Fishing schedule.")]
+    public void OpenOceanSchedule()
+    {
+        OceanScheduleWindow.IsOpen = true;
+        OceanScheduleWindow.BringToFront();
+    }
+
     [Command(name: "/craftmacros", aliases: "/macrolist", description: "Open the crafting macros window.")]
     public void OpenMacroListWindow()
     {
@@ -285,6 +294,7 @@ public sealed class Plugin : IDalamudPlugin
         RecipeNoteWindow.Dispose();
         SynthHelperWindow.Dispose();
         FishingHelperWindow.Dispose();
+        OceanScheduleWindow.Dispose();
         ListWindow.Dispose();
         EditorWindow?.Dispose();
         ClipboardWindow?.Dispose();

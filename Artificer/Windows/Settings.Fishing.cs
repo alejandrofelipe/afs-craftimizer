@@ -1,3 +1,5 @@
+using Artificer.Utils;
+using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 
@@ -48,6 +50,11 @@ public sealed partial class Settings
             v => Config.ShowUndiscoveredFishingSpotsOnMap = v,
             ref isDirty
         );
+
+        ImGuiHelpers.ScaledDummy(5);
+        if (ImGui.Button("Ocean Fishing schedule"))
+            _plugin.OpenOceanSchedule();
+        ImGuiUtils.HoveredTooltip("When to board for the ocean fish still missing from your Fishing Log (/oceanschedule).");
 
         if (isDirty)
             Config.Save();
