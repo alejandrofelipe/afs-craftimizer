@@ -39,6 +39,7 @@ public static class LuminaSheets
     private static readonly System.Lazy<ExcelSheet<FishingSpot>> _fishingSpotSheet = new(() => Module.GetSheet<FishingSpot>());
     private static readonly System.Lazy<ExcelSheet<IKDSpot>> _ikdSpotSheet = new(() => Module.GetSheet<IKDSpot>());
     private static readonly System.Lazy<ExcelSheet<IKDRoute>> _ikdRouteSheet = new(() => Module.GetSheet<IKDRoute>());
+    private static readonly System.Lazy<ExcelSheet<IKDRouteTable>> _ikdRouteTableSheet = new(() => Module.GetSheet<IKDRouteTable>());
     private static readonly System.Lazy<ExcelSheet<FishParameter>> _fishParameterSheet = new(() => Module.GetSheet<FishParameter>());
     private static readonly System.Lazy<ExcelSheet<Weather>> _weatherSheet = new(() => Module.GetSheet<Weather>());
     private static readonly System.Lazy<ExcelSheet<Status>> _statusSheetEnglish = new(() => Module.GetSheet<Status>(Language.English)!);
@@ -62,6 +63,7 @@ public static class LuminaSheets
     public static ExcelSheet<FishingSpot> FishingSpotSheet => _fishingSpotSheet.Value;
     public static ExcelSheet<IKDSpot> IKDSpotSheet => _ikdSpotSheet.Value;
     public static ExcelSheet<IKDRoute> IKDRouteSheet => _ikdRouteSheet.Value;
+    public static ExcelSheet<IKDRouteTable> IKDRouteTableSheet => _ikdRouteTableSheet.Value;
     public static ExcelSheet<FishParameter> FishParameterSheet => _fishParameterSheet.Value;
     public static ExcelSheet<Weather> WeatherSheet => _weatherSheet.Value;
     public static ExcelSheet<Status> StatusSheetEnglish => _statusSheetEnglish.Value;
