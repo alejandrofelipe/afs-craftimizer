@@ -120,6 +120,9 @@ public partial class Configuration
     /// <summary>Enable the fishing spot helper (catch data for the fishing spot the player is standing at, in the Fishing Helper window).</summary>
     public bool EnableFishingSpotHelper { get; set; } = true;
 
+    /// <summary>Enable the Ocean Fishing helper (catchable fish for the current voyage stop, in the Fishing Helper window).</summary>
+    public bool EnableOceanFishingHelper { get; set; } = true;
+
     /// <summary>Hide fish already registered in the Fishing Log from the spot list of the Fishing Helper window.</summary>
     public bool FishingHideCaught { get; set; }
 

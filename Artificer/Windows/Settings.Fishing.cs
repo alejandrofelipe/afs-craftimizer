@@ -34,6 +34,14 @@ public sealed partial class Settings
         );
 
         DrawOption(
+            "Ocean Fishing helper",
+            "Show catchable fish for the current Ocean Fishing stop (normal or spectral current) and what the next stop needs.",
+            Config.EnableOceanFishingHelper,
+            v => Config.EnableOceanFishingHelper = v,
+            ref isDirty
+        );
+
+        DrawOption(
             "Undiscovered spots on map",
             "While on Fisher, marks the approximate location of fishing spots you haven't discovered yet on the main map.",
             Config.ShowUndiscoveredFishingSpotsOnMap,
