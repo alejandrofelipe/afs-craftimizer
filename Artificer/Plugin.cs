@@ -157,6 +157,8 @@ public sealed class Plugin : IDalamudPlugin
     // Primeiro desenho da janela de pesca pagava ~200 ms na thread de desenho ([HITCH] Long UiBuilder):
     // dataset (~2300 peixes em arrays literais, ~60 ms de JIT + montagem), índice do Fishing Log (sheet FishParameter)
     // e JIT do código de desenho. Tudo isso é antecipado numa thread de fundo no load do plugin.
+    // A agenda de Ocean Fishing (1ª abertura ~400 ms) entra junto: JIT da janela e do cálculo e criação das sheets
+    // IKDRouteTable/IKDRoute (Lazy). Os caches de OceanRoutes/OceanRouteTable não são thread-safe e ficam na main thread.
     // Seguro fora da main thread: construtor estático puro (CLR garante execução única), Lazy thread-safe sobre leitura
     // de sheet Lumina (já lida em background no MacroEditor) e PrepareMethod (só compila, não executa).
     private static void WarmUpFishingData() => _ = Task.Run(() =>
@@ -166,6 +168,10 @@ public sealed class Plugin : IDalamudPlugin
             RuntimeHelpers.RunClassConstructor(typeof(FishCatchData).TypeHandle);
             FishingLog.WarmUp();
             PrepareMethods(typeof(FishingHelper));
+            _ = LuminaSheets.IKDRouteTableSheet;
+            _ = LuminaSheets.IKDRouteSheet;
+            foreach (var type in new[] { typeof(OceanScheduleWindow), typeof(OceanSchedule), typeof(OceanRouteTable), typeof(OceanRoutes), typeof(OceanVoyage) })
+                PrepareMethods(type);
         }
         catch (Exception e)
         {
