@@ -16,7 +16,6 @@ public sealed unsafe partial class FishingHelper
     // Caches estáticos: dados imutáveis das sheets; acessados somente pela main thread (Update/Draw), sem sincronização.
     private static readonly Dictionary<uint, string> ItemNames = [];
     private static readonly Dictionary<uint, string> WeatherNames = [];
-    private static readonly Dictionary<uint, string?> ConditionsTexts = [];
 
     private static string ItemName(uint id)
     {
@@ -135,177 +134,19 @@ public sealed unsafe partial class FishingHelper
         ImGuiUtils.HoveredTooltip("Hide fish already registered in your Fishing Log.");
     }
 
+    // Card pelo componente compartilhado do Artificer.UI (o mesmo da story "Fishing card" do UIStudio).
     private void DrawFishCard(uint itemId, string name, ushort iconId, int quantity)
     {
-        var iconSize = new Vector2(ImGui.GetFrameHeight());
-        var gap = 6 * ImGuiHelpers.GlobalScale;
-
-        DrawItemIcon(iconId, iconSize);
-        ImGuiUtils.HoveredTooltip(name);
-        ImGui.SameLine(0, gap);
-        ImGui.AlignTextToFramePadding();
-        ImGui.TextUnformatted(name);
-        if (quantity > 0)
-        {
-            ImGui.SameLine(0, gap);
-            ImGui.AlignTextToFramePadding();
-            using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
-                ImGui.TextUnformatted($"x{quantity}");
-        }
-
-        if (!FishCatchData.Entries.TryGetValue(itemId, out var info))
-        {
-            ImGuiUtils.DrawBadgePill("No catch data", Colors.TextMuted);
-            return;
-        }
-
-        if (info.BaitItemId != 0)
-            DrawBaitChain(info, iconSize);
-        else
-            ImGuiUtils.DrawBadgePill("Unknown bait", Colors.TextMuted);
-
-        var first = true;
-        if (info.Tug != FishTug.Unknown)
-        {
-            var tugColor = info.Tug switch
-            {
-                FishTug.Strong    => Colors.ConditionGood,
-                FishTug.Legendary => Colors.ConditionExcellent,
-                _                 => Colors.ConditionNormal,
-            };
-            using (ImRaii.PushColor(ImGuiCol.Text, tugColor))
-                ImGui.TextUnformatted($"({FishCatchFormat.TugText(info.Tug)})");
-            if (ImGui.IsItemHovered())
-                ImGuiUtils.Tooltip($"{info.Tug} bite");
-            first = false;
-        }
-        if (info.Hookset != FishHookset.Unknown)
-        {
-            var hooksetColor = info.Hookset switch
-            {
-                FishHookset.Precise  => Colors.ActionBuff,
-                FishHookset.Powerful => Colors.Durability,
-                FishHookset.Stellar  => Colors.CosmicActive,
-                _                    => Colors.ConditionNormal,
-            };
-            FlowPill(FishCatchFormat.HooksetName(info.Hookset), hooksetColor, ref first);
-        }
-        if (info.MultiHook >= 2)
-            FlowPill($"Multi Hook ×{info.MultiHook}", Colors.ActionBuff, ref first);
-        if (info.Lure != FishLure.None)
-            FlowPill($"Lure: {info.Lure}", Colors.Quality, ref first);
-        if (info.Snagging)
-            FlowPill("Snagging", Colors.Durability, ref first);
-
-        if (ConditionsText(itemId, info) is { } conditions)
-        {
-            using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
-                ImGui.TextWrapped(conditions);
-        }
-
-        if (info.Predators is { Length: > 0 } predators)
-            DrawPredators(predators);
-    }
-
-    private static string? ConditionsText(uint itemId, FishCatchInfo info)
-    {
-        if (!ConditionsTexts.TryGetValue(itemId, out var text))
-            ConditionsTexts[itemId] = text = BuildConditionsText(info);
-        return text;
-    }
-
-    private static string? BuildConditionsText(FishCatchInfo info)
-    {
-        var parts = new System.Collections.Generic.List<string>();
-        if (FishCatchFormat.TimeWindowText(info.TimeStart, info.TimeEnd) is { } time)
-            parts.Add(time);
-        if (info.Weathers is { Length: > 0 } weathers)
-        {
-            var text = string.Join(", ", weathers.Select(WeatherName));
-            if (info.PreviousWeathers is { Length: > 0 } prev)
-                text += $" (after {string.Join(", ", prev.Select(WeatherName))})";
-            parts.Add(text);
-        }
-        return parts.Count == 0 ? null : string.Join(" · ", parts);
-    }
-
-    private void DrawPredators((uint FishId, int Count)[] predators)
-    {
-        if (_state.IntuitionActive)
-        {
-            using (ImRaii.PushColor(ImGuiCol.Text, Colors.Good))
-                ImGui.TextUnformatted("Intuition active");
-            return;
-        }
-        var width = ImGui.GetContentRegionAvail().X;
-        foreach (var p in _state.GetPredatorProgress(predators))
-        {
-            var predName = ItemName(p.FishId);
-            if (p.Done)
-            {
-                using (ImRaii.PushColor(ImGuiCol.Text, Colors.Good))
-                    ImGui.TextUnformatted($"Intuition: {predName} {p.Caught}/{p.Required}");
-                continue;
-            }
-            ImGui.TextUnformatted($"Intuition: {predName} {p.Caught}/{p.Required}");
-            ImGuiUtils.ProgressBar((float)p.Caught / p.Required, new Vector2(width, 6 * ImGuiHelpers.GlobalScale), fillColor: Colors.CosmicMission);
-        }
-    }
-
-    private void DrawBaitChain(FishCatchInfo info, Vector2 iconSize)
-    {
-        var gap = 6 * ImGuiHelpers.GlobalScale;
-        var alts = info.AltBaits ?? [];
-        // Duas iscas: missão que entrega as duas (a fonte não diz qual é a certa) ou peixe com isca por ponto (Junior Jinbei).
-        var altNote = alts.Length == 0
-            ? null
-            : $"Bait: {string.Join(" or ", new[] { info.BaitItemId }.Concat(alts).Select(ItemName))}";
-        DrawBaitWithState(info.BaitItemId, iconSize, altNote);
-        foreach (var alt in alts)
-        {
-            ImGui.SameLine(0, gap);
-            ImGui.AlignTextToFramePadding();
-            using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
-                ImGui.TextUnformatted("/");
-            ImGui.SameLine(0, gap);
-            DrawBaitWithState(alt, iconSize, altNote);
-        }
-
-        foreach (var moochId in info.MoochChain)
-        {
-            ImGui.SameLine(0, gap);
-            ImGui.AlignTextToFramePadding();
-            using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
-                ImGui.TextUnformatted("→");
-            ImGui.SameLine(0, gap);
-            var moochItem = LuminaSheets.ItemSheet.GetRowOrDefault(moochId);
-            DrawItemIcon(moochItem?.Icon ?? 0, iconSize);
-            if (ImGui.IsItemHovered())
-                ImGuiUtils.Tooltip($"Mooch: {ItemName(moochId)}");
-        }
-    }
-
-    private void DrawBaitWithState(uint baitId, Vector2 iconSize, string? note)
-    {
-        var owned = _state.GetItemCount(baitId);
-        var equipped = _state.EquippedBait == baitId;
-        var (stateIcon, stateColor) = equipped
-            ? (FontAwesomeIcon.Check, Colors.Good)
-            : owned > 0
-                ? (FontAwesomeIcon.Circle, Colors.TextMuted)
-                : (FontAwesomeIcon.Times, Colors.Bad);
-        var tooltip = note == null ? BaitTooltip(baitId, equipped, owned) : $"{BaitTooltip(baitId, equipped, owned)}\n{note}";
-
-        DrawItemIcon(LuminaSheets.ItemSheet.GetRowOrDefault(baitId)?.Icon ?? 0, iconSize);
-        if (ImGui.IsItemHovered())
-            ImGuiUtils.Tooltip(tooltip);
-        ImGui.SameLine(0, 2 * ImGuiHelpers.GlobalScale);
-        ImGui.AlignTextToFramePadding();
-        using (ImRaii.PushFont(UiBuilder.IconFont))
-        using (ImRaii.PushColor(ImGuiCol.Text, stateColor))
-            ImGui.TextUnformatted(stateIcon.ToIconString());
-        if (ImGui.IsItemHovered())
-            ImGuiUtils.Tooltip(tooltip);
+        var info = FishCatchData.Entries.TryGetValue(itemId, out var found) ? found : null;
+        var card = FishCardBuilder.Build(name, iconId, quantity, info, new FishCardSources(
+            ItemName,
+            id => LuminaSheets.ItemSheet.GetRowOrDefault(id)?.Icon ?? 0u,
+            _state.GetItemCount,
+            _state.EquippedBait,
+            WeatherName,
+            _state.IntuitionActive,
+            _state.GetPredatorProgress));
+        ImGuiUtils.DrawFishCard(card, DrawItemIcon);
     }
 
     // Barra de iscas do spot: iscas distintas dos peixes visíveis; moldura colorida pelo estoque, clique copia o nome.
@@ -373,23 +214,7 @@ public sealed unsafe partial class FishingHelper
     }
 
     private static string BaitTooltip(uint baitId, bool equipped, int owned)
-    {
-        var stateText = equipped ? "equipped" : owned > 0 ? $"in inventory ({owned})" : "not in inventory";
-        return $"Bait: {ItemName(baitId)} — {stateText}";
-    }
-
-    // Pill que quebra a linha quando não cabe no espaço restante.
-    private static void FlowPill(string text, Vector4 color, ref bool first)
-    {
-        if (!first)
-        {
-            ImGui.SameLine();
-            if (ImGui.GetContentRegionAvail().X < ImGuiUtils.CalcBadgePillSize(text).X)
-                ImGui.NewLine();
-        }
-        ImGuiUtils.DrawBadgePill(text, color);
-        first = false;
-    }
+        => FishCardBuilder.BaitTooltip(ItemName(baitId), equipped, owned);
 
     private void DrawItemIcon(uint iconId, Vector2 size)
     {
