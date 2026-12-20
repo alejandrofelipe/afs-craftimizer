@@ -9,6 +9,17 @@ public enum FishTug : byte { Weak, Strong, Legendary, Unknown = 255 }
 public enum FishHookset : byte { Regular, Precise, Powerful, Stellar, Unknown = 255 }
 public enum FishLure : byte { None, Modest, Ambitious }
 
+/// <summary>Ocean Fishing time of day a fish can bite at (same flag values as GatherBuddy's <c>OceanTime</c>).</summary>
+[System.Flags]
+public enum FishOceanTime : byte
+{
+    Never = 0,
+    Sunset = 0x01,
+    Night = 0x02,
+    Day = 0x04,
+    Always = Sunset | Night | Day,
+}
+
 public sealed record FishCatchInfo(
     uint BaitItemId,
     uint[] MoochChain,
@@ -22,7 +33,8 @@ public sealed record FishCatchInfo(
     uint[]? Weathers = null,
     uint[]? PreviousWeathers = null,
     bool Snagging = false,
-    uint[]? AltBaits = null);
+    uint[]? AltBaits = null,
+    FishOceanTime OceanTime = FishOceanTime.Always);
 
 public static class FishCatchFormat
 {

@@ -2,8 +2,9 @@
 // https://github.com/Ottermandias/GatherBuddy — GatherBuddy.GameData/Data/Fish/Data5.0.cs..Data5.5.cs
 // Extraído em 2026-10-12 (referência: patch 7.5). Manter via diff desses arquivos a cada patch.
 // BaitItemId 0 = isca desconhecida na fonte GB (lacuna comunitária); sem .Bite na fonte => Tug/Hookset Unknown.
-// Spearfishing fora do escopo (blocos .Spear não entram). Peixes de Ocean Fishing incluídos (chamadas .Ocean ignoradas);
+// Spearfishing fora do escopo (blocos .Spear não entram). Peixes de Ocean Fishing incluídos (.Ocean → OceanTime);
 // só os PONTOS de oceano são excluídos da detecção de ponto (FishingSpots).
+// OceanTime: .Ocean do GB (extraído 2026-12-19); sem .Ocean = Always.
 using System.Collections.Generic;
 
 namespace Artificer.Application.Fishing;
@@ -185,47 +186,47 @@ public static partial class FishCatchData
     (29748, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Hammerclaw
     (29749, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Heavenskey
     (29750, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 4)), // Ghost Shark
-    (29751, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Quicksilver Blade
+    (29751, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Sunset)), // Quicksilver Blade
     (29752, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Navigator's Print
-    (29753, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Casket Oyster
+    (29753, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2, OceanTime: FishOceanTime.Day)), // Casket Oyster
     (29754, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Fishmonger
-    (29755, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Mythril Sovereign
-    (29756, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Nimble Dancer
-    (29757, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Sea Nettle
+    (29755, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Day)), // Mythril Sovereign
+    (29756, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2, OceanTime: FishOceanTime.Day)), // Nimble Dancer
+    (29757, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4, OceanTime: FishOceanTime.Sunset)), // Sea Nettle
     (29758, new(29714, [29761], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Great Grandmarlin
     (29759, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Shipwreck's Sail
     (29760, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Azeyma's Sleeve
     (29761, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Hi-aetherlouse
-    (29762, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Floating Saucer
-    (29763, new(29714, [29761], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Aetheric Seadragon
-    (29764, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Coral Seadragon
-    (29765, new(29714, [29761], FishTug.Legendary, FishHookset.Powerful, MultiHook: 2)), // Roguesaurus
+    (29762, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4, OceanTime: FishOceanTime.Night)), // Floating Saucer
+    (29763, new(29714, [29761], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Night)), // Aetheric Seadragon
+    (29764, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4, OceanTime: FishOceanTime.Sunset)), // Coral Seadragon
+    (29765, new(29714, [29761], FishTug.Legendary, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Sunset)), // Roguesaurus
     (29766, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 4)), // Merman's Mane
-    (29767, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Sweeper
+    (29767, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Day)), // Sweeper
     (29768, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Silencer
     (29769, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Deep-sea Eel
-    (29770, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 4)), // Executioner
+    (29770, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 4, OceanTime: FishOceanTime.Day)), // Executioner
     (29771, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Wild Urchin
     (29772, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // True Barramundi
-    (29773, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 4)), // Mopbeard
-    (29774, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Slipsnail
+    (29773, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 4, OceanTime: FishOceanTime.Night)), // Mopbeard
+    (29774, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2, OceanTime: FishOceanTime.Night)), // Slipsnail
     (29775, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Aronnax
     (29776, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Coccosteus
-    (29777, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Bartholomew the Chopper
+    (29777, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4, OceanTime: FishOceanTime.Night)), // Bartholomew the Chopper
     (29778, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Prowler
     (29779, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Charlatan Survivor
     (29780, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Prodigal Son
     (29781, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 3)), // Gugrusaurus
-    (29782, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 4)), // Funnel Shark
-    (29783, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // The Fallen One
+    (29782, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 4, OceanTime: FishOceanTime.Sunset)), // Funnel Shark
+    (29783, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Sunset)), // The Fallen One
     (29784, new(29715, [], FishTug.Legendary, FishHookset.Powerful, Weathers: [2, 3, 4, 7, 8])), // Spectral Megalodon
     (29785, new(29715, [], FishTug.Legendary, FishHookset.Precise, Weathers: [2, 3, 4, 5, 6])), // Spectral Discus
     (29786, new(29714, [], FishTug.Legendary, FishHookset.Precise, Weathers: [2, 3, 4, 15, 16])), // Spectral Sea Bo
     (29787, new(29716, [], FishTug.Legendary, FishHookset.Powerful, Weathers: [2, 3, 4, 11, 26])), // Spectral Bass
-    (29788, new(2603, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(29749, 2), (29752, 1)])), // Sothis
-    (29789, new(2613, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(29758, 2)])), // Coral Manta
-    (29790, new(2591, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(29769, 1), (29768, 1)])), // Stonescale
-    (29791, new(2619, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(29781, 3)])), // Elasmosaurus
+    (29788, new(2603, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(29749, 2), (29752, 1)], OceanTime: FishOceanTime.Night)), // Sothis
+    (29789, new(2613, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(29758, 2)], OceanTime: FishOceanTime.Night)), // Coral Manta
+    (29790, new(2591, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(29769, 1), (29768, 1)], OceanTime: FishOceanTime.Sunset)), // Stonescale
+    (29791, new(2619, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(29781, 3)], OceanTime: FishOceanTime.Day)), // Elasmosaurus
     (29994, new(0, [], FishTug.Unknown, FishHookset.Unknown)), // Grade 2 Skybuilders' Cloudskipper — isca desconhecida na fonte GB
     (29995, new(0, [], FishTug.Unknown, FishHookset.Unknown)), // Grade 2 Skybuilders' Meditator — isca desconhecida na fonte GB
     (29996, new(0, [], FishTug.Unknown, FishHookset.Unknown)), // Grade 2 Skybuilders' Coeurlfish — isca desconhecida na fonte GB
@@ -313,12 +314,12 @@ public static partial class FishCatchData
     (32066, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Mythril Boxfish
     (32067, new(27590, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Mistbeard's Cup
     (32068, new(27590, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Anomalocaris Saron
-    (32069, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Flaming Eel
+    (32069, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Sunset)), // Flaming Eel
     (32070, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 4)), // Jetborne Manta
-    (32071, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Devil's Sting
-    (32072, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 2)), // Callichthyid
-    (32073, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Meandering Mora
-    (32074, new(27590, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(32070, 2), (32067, 1)])), // Hafgufa
+    (32071, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Day)), // Devil's Sting
+    (32072, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Day)), // Callichthyid
+    (32073, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Sunset)), // Meandering Mora
+    (32074, new(27590, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(32070, 2), (32067, 1)], OceanTime: FishOceanTime.Night)), // Hafgufa
     (32075, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Thaliak Crab
     (32076, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2, Weathers: [1, 2, 3, 4])), // Star of the Destroyer
     (32077, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // True Scad
@@ -329,16 +330,16 @@ public static partial class FishCatchData
     (32082, new(29714, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 2)), // Sunken Mask
     (32083, new(29715, [], FishTug.Legendary, FishHookset.Powerful, Weathers: [2, 3, 4, 7, 8])), // Spectral Eel
     (32084, new(29715, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(32082, 1)])), // Bareface
-    (32085, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Oracular Crab
+    (32085, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4, OceanTime: FishOceanTime.Day)), // Oracular Crab
     (32086, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Dravanian Bream
-    (32087, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 4)), // Skaldminni
+    (32087, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 4, OceanTime: FishOceanTime.Night)), // Skaldminni
     (32088, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Serrated Clam
     (32089, new(2587, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 4)), // Beatific Vision
-    (32090, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Exterminator
+    (32090, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4, OceanTime: FishOceanTime.Day)), // Exterminator
     (32091, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Gory Tuna
     (32092, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 2)), // Ticinepomis
     (32093, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 2)), // Quartz Hammerhead
-    (32094, new(2587, [], FishTug.Legendary, FishHookset.Precise, Predators: [(32089, 3)])), // Seafaring Toad
+    (32094, new(2587, [], FishTug.Legendary, FishHookset.Precise, Predators: [(32089, 3)], OceanTime: FishOceanTime.Day)), // Seafaring Toad
     (32095, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Crow Puffer
     (32096, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 3)), // Rothlyt Kelp
     (32097, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, Weathers: [1, 2, 3, 4])), // Living Lantern
@@ -349,16 +350,16 @@ public static partial class FishCatchData
     (32102, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Nephrite Eel
     (32103, new(29716, [], FishTug.Legendary, FishHookset.Powerful, Weathers: [2, 3, 4, 9, 10])), // Spectresaur
     (32104, new(29714, [], FishTug.Legendary, FishHookset.Precise, Predators: [(32096, 3)])), // Ginkgo Fin
-    (32105, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Garum Jug
+    (32105, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4, OceanTime: FishOceanTime.Night | FishOceanTime.Day)), // Garum Jug
     (32106, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Smooth Jaguar
     (32107, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Rothlyt Mussel
     (32108, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Levi Elver
-    (32109, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 4)), // Pearl Bombfish
+    (32109, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 4, OceanTime: FishOceanTime.Night | FishOceanTime.Day)), // Pearl Bombfish
     (32110, new(29714, [32107], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Trollfish
-    (32111, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 4)), // Panoptes
+    (32111, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 4, OceanTime: FishOceanTime.Day)), // Panoptes
     (32112, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Crepe Sole
     (32113, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Knifejaw
-    (32114, new(29714, [32107], FishTug.Legendary, FishHookset.Powerful, Predators: [(32110, 1)])), // Placodus
+    (32114, new(29714, [32107], FishTug.Legendary, FishHookset.Powerful, Predators: [(32110, 1)], OceanTime: FishOceanTime.Sunset)), // Placodus
     (32882, new(0, [], FishTug.Unknown, FishHookset.Unknown)), // Grade 4 Skybuilders' Zagas Khaal — isca desconhecida na fonte GB
     (32883, new(0, [], FishTug.Unknown, FishHookset.Unknown)), // Grade 4 Skybuilders' Goldsmith Crab — isca desconhecida na fonte GB
     (32884, new(0, [], FishTug.Unknown, FishHookset.Unknown)), // Grade 4 Skybuilders' Common Bitterling — isca desconhecida na fonte GB

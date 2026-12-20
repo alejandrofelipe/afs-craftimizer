@@ -5,9 +5,11 @@
 // Decisão 2026-08-31: incluir esses 98 peixes com sentinela em vez de excluir ou inventar dado; ver comentário de cada entry.
 // 2026-12-19: os 97 peixes de missão Cosmic passaram a usar a isca ENTREGUE pela missão (dado do jogo: WKSMissionUnit →
 // WKSMissionSupplyItem → WKSItemInfo → Item). Missão com duas iscas → a 2ª em AltBaits (wiki confirma "either bait" só
-// para 483/491; nas demais a isca exata é desconhecida). Resta só o Junior Jinbei (Ocean Fishing) com sentinela.
-// Spearfishing fora do escopo (blocos .Spear não entram). Peixes de Ocean Fishing incluídos (chamadas .Ocean ignoradas);
+// para 483/491; nas demais a isca exata é desconhecida).
+// Junior Jinbei: isca do Teamcraft (MIT, https://github.com/ffxiv-teamcraft/ffxiv-teamcraft, fishing-sources.json), extraída 2026-12-19.
+// Spearfishing fora do escopo (blocos .Spear não entram). Peixes de Ocean Fishing incluídos (.Ocean → OceanTime);
 // só os PONTOS de oceano são excluídos da detecção de ponto (FishingSpots).
+// OceanTime: .Ocean do GB (extraído 2026-12-19); sem .Ocean = Always.
 using System.Collections.Generic;
 
 namespace Artificer.Application.Fishing;
@@ -971,13 +973,13 @@ public static partial class FishCatchData
     (51219, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Captain's Finger
     (51220, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Bright Red Coral
     (51221, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Royal Favorite
-    (51222, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Pirate's Purse
+    (51222, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2, OceanTime: FishOceanTime.Night)), // Pirate's Purse
     (51223, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Captain's Pen
     (51224, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 3)), // Tylosaurus
     (51225, new(29715, [51223], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Cieldalaes Roosterfish
-    (51226, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 4)), // Renegade Rhotanosaurus
-    (51227, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Red Boarfish
-    (51228, new(29715, [51223, 51225], FishTug.Legendary, FishHookset.Powerful, Predators: [(51225, 2)])), // Akupara
+    (51226, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 4, OceanTime: FishOceanTime.Sunset)), // Renegade Rhotanosaurus
+    (51227, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Day)), // Red Boarfish
+    (51228, new(29715, [51223, 51225], FishTug.Legendary, FishHookset.Powerful, Predators: [(51225, 2)], OceanTime: FishOceanTime.Sunset)), // Akupara
     (51229, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 3)), // Red Mantis
     (51230, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Datli Gwl
     (51231, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2, Weathers: [1, 2, 3, 4])), // Agama's Strand
@@ -989,13 +991,13 @@ public static partial class FishCatchData
     (51238, new(29715, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(51229, 3)])), // Silkfin
     (51239, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 3)), // Great Red Mantis
     (51240, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Guzel Gwl
-    (51241, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Darpana
-    (51242, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Silverdart
+    (51241, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2, OceanTime: FishOceanTime.Day)), // Darpana
+    (51242, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Sunset)), // Silverdart
     (51243, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 3)), // Satrapsaurus
-    (51244, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Tiger Mantis
+    (51244, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4, OceanTime: FishOceanTime.Sunset | FishOceanTime.Night)), // Tiger Mantis
     (51245, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 2)), // Mehi-mahi
-    (51246, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 4)), // Pliosaurus
-    (51247, new(2591, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(51243, 3)])), // Manasvin
-    (51687, new(0, [], FishTug.Weak, FishHookset.Precise)), // Junior Jinbei — isca desconhecida na fonte GB
+    (51246, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 4, OceanTime: FishOceanTime.Day)), // Pliosaurus
+    (51247, new(2591, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(51243, 3)], OceanTime: FishOceanTime.Night)), // Manasvin
+    (51687, new(29715, [], FishTug.Weak, FishHookset.Precise, AltBaits: [29716])), // Junior Jinbei — isca: Krill (normal) ou Plump Worm (espectral), Teamcraft (MIT)
     ];
 }

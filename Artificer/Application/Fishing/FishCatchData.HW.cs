@@ -2,7 +2,7 @@
 // https://github.com/Ottermandias/GatherBuddy — GatherBuddy.GameData/Data/Fish/Data3.0.cs..Data3.5.cs
 // Extraído em 2026-10-12 (referência: patch 7.5). Manter via diff desses arquivos a cada patch.
 // BaitItemId 0 = isca desconhecida na fonte GB (lacuna comunitária); sem .Bite na fonte => Tug/Hookset Unknown.
-// Spearfishing fora do escopo (blocos .Spear não entram). Peixes de Ocean Fishing incluídos (chamadas .Ocean ignoradas);
+// Spearfishing fora do escopo (blocos .Spear não entram). Peixes de Ocean Fishing incluídos (.Ocean → OceanTime);
 // só os PONTOS de oceano são excluídos da detecção de ponto (FishingSpots).
 using System.Collections.Generic;
 

@@ -2,8 +2,9 @@
 // https://github.com/Ottermandias/GatherBuddy — GatherBuddy.GameData/Data/Fish/Data6.0.cs..Data6.5.cs
 // Extraído em 2026-10-12 (referência: patch 7.5). Manter via diff desses arquivos a cada patch.
 // BaitItemId 0 = isca desconhecida na fonte GB (lacuna comunitária); sem .Bite na fonte => Tug/Hookset Unknown.
-// Spearfishing fora do escopo (blocos .Spear não entram). Peixes de Ocean Fishing incluídos (chamadas .Ocean ignoradas);
+// Spearfishing fora do escopo (blocos .Spear não entram). Peixes de Ocean Fishing incluídos (.Ocean → OceanTime);
 // só os PONTOS de oceano são excluídos da detecção de ponto (FishingSpots).
+// OceanTime: .Ocean do GB (extraído 2026-12-19); sem .Ocean = Always.
 using System.Collections.Generic;
 
 namespace Artificer.Application.Fishing;
@@ -192,15 +193,15 @@ public static partial class FishCatchData
     (40529, new(29716, [], FishTug.Legendary, FishHookset.Powerful, Weathers: [2, 3, 4, 7, 10])), // Spectral Coelacanth
     (40530, new(29716, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(40527, 2)])), // Dusk Shark
     (40531, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Mermaid Scale
-    (40532, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 4)), // Broadhead
-    (40533, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Vivid Pink Shrimp
+    (40532, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 4, OceanTime: FishOceanTime.Sunset | FishOceanTime.Day)), // Broadhead
+    (40533, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4, OceanTime: FishOceanTime.Night)), // Vivid Pink Shrimp
     (40534, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 2)), // Sunken Coelacanth
     (40535, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Siren's Sigh
-    (40536, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 4)), // Black-jawed Helicoprion
+    (40536, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 4, OceanTime: FishOceanTime.Night)), // Black-jawed Helicoprion
     (40537, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Impostopus
     (40538, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Jade Mantis Shrimp
-    (40539, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Nymeia's Wheel
-    (40540, new(36593, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(40534, 3)])), // Taniwha
+    (40539, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Sunset)), // Nymeia's Wheel
+    (40540, new(36593, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(40534, 3)], OceanTime: FishOceanTime.Day)), // Taniwha
     (40541, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, Weathers: [1, 2, 3, 4])), // Ruby Herring
     (40542, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 3)), // Whirlpool Turban
     (40543, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 3)), // Leopard Prawn
@@ -213,14 +214,14 @@ public static partial class FishCatchData
     (40550, new(29714, [], FishTug.Legendary, FishHookset.Precise, Predators: [(40548, 2)])), // Mizuhiki
     (40551, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Snapping Koban
     (40552, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Silkweft Prawn
-    (40553, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Stingfin Trevally
+    (40553, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Day)), // Stingfin Trevally
     (40554, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 4)), // Swordtip Squid
-    (40555, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Mailfish
+    (40555, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2, OceanTime: FishOceanTime.Sunset)), // Mailfish
     (40556, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Idaten's Bolt
-    (40557, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Maelstrom Turban
+    (40557, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4, OceanTime: FishOceanTime.Sunset | FishOceanTime.Day)), // Maelstrom Turban
     (40558, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 2)), // Shoshitsuki
-    (40559, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Spadefish
-    (40560, new(29715, [40551], FishTug.Legendary, FishHookset.Powerful, Predators: [(40558, 2)])), // Glass Dragon
+    (40559, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Sunset)), // Spadefish
+    (40560, new(29715, [40551], FishTug.Legendary, FishHookset.Powerful, Predators: [(40558, 2)], OceanTime: FishOceanTime.Night)), // Glass Dragon
     (40561, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Crimson Kelp
     (40562, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 3)), // Reef Squid
     (40563, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2, Weathers: [1, 2, 3, 4, 9])), // Pinebark Flounder
@@ -233,14 +234,14 @@ public static partial class FishCatchData
     (40570, new(29715, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(40561, 3)])), // Heavensent Shark
     (40571, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 4)), // Fleeting Squid
     (40572, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Bowbarb Lobster
-    (40573, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Pitch Pickle
+    (40573, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2, OceanTime: FishOceanTime.Day)), // Pitch Pickle
     (40574, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Senbei Octopus
     (40575, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Tentacle Thresher
-    (40576, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Bekko Rockhugger
-    (40577, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Yellow Iris
-    (40578, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 2)), // Crimson Sentry
+    (40576, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Night)), // Bekko Rockhugger
+    (40577, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2, OceanTime: FishOceanTime.Day)), // Yellow Iris
+    (40578, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Night)), // Crimson Sentry
     (40579, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 4)), // Flying Squid
-    (40580, new(27590, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(40571, 2), (40579, 1)])), // Hells' Claw
+    (40580, new(27590, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(40571, 2), (40579, 1)], OceanTime: FishOceanTime.Sunset)), // Hells' Claw
     (40581, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Catching Carp
     (40582, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2, Weathers: [1, 2, 3, 4])), // Garlean Bluegill
     (40583, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Yanxian Softshell
@@ -256,11 +257,11 @@ public static partial class FishCatchData
     (40593, new(29716, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Heron's Eel
     (40594, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 4)), // Crowshadow Mussel
     (40595, new(29714, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Yanxian Goby
-    (40596, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2)), // Iridescent Trout
-    (40597, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Un-Namazu
-    (40598, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 2)), // Gakugyo
-    (40599, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2)), // Ginrin Goshiki
-    (40600, new(12704, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(40595, 2), (40591, 1)])), // Jewel of Plum Spring
+    (40596, new(29715, [], FishTug.Weak, FishHookset.Precise, MultiHook: 2, OceanTime: FishOceanTime.Sunset)), // Iridescent Trout
+    (40597, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Night)), // Un-Namazu
+    (40598, new(29716, [], FishTug.Legendary, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Night)), // Gakugyo
+    (40599, new(29715, [], FishTug.Strong, FishHookset.Powerful, MultiHook: 2, OceanTime: FishOceanTime.Sunset)), // Ginrin Goshiki
+    (40600, new(12704, [], FishTug.Legendary, FishHookset.Powerful, Predators: [(40595, 2), (40591, 1)], OceanTime: FishOceanTime.Day)), // Jewel of Plum Spring
     // ──────────────────── 6.5 ────────────────────
     (41058, new(28634, [], FishTug.Weak, FishHookset.Precise)), // Ossicula
     (41059, new(28634, [], FishTug.Weak, FishHookset.Precise)), // Kitty Herring

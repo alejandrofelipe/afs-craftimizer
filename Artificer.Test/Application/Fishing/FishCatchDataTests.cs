@@ -41,16 +41,37 @@ public sealed class FishCatchDataTests
     }
 
     [TestMethod]
-    public void UnknownBaits_OnlyLegacyDiademAndOceanFish()
+    public void UnknownBaits_OnlyLegacyDiadem()
     {
-        // Peixes Cosmic usam a isca entregue pela missão (WKSMissionSupplyItem). Sem isca restam só os
-        // Skybuilders do Diadem (ShB) e o Junior Jinbei (Ocean Fishing, isca por ponto — v3).
+        // Peixes Cosmic usam a isca entregue pela missão (WKSMissionSupplyItem); o Junior Jinbei usa a do Teamcraft.
+        // Sem isca restam só os Skybuilders do Diadem (ShB).
         var unknown = FishCatchData.Sources
             .SelectMany(s => s.Data.Where(d => d.Info.BaitItemId == 0).Select(d => (s.Expansion, d.Id)))
             .ToList();
         Assert.AreEqual(72, unknown.Count(u => u.Expansion == "ShB"));
-        CollectionAssert.AreEqual(new List<uint> { 51687 }, unknown.Where(u => u.Expansion == "DT").Select(u => u.Id).ToList());
-        Assert.AreEqual(73, unknown.Count);
+        Assert.AreEqual(0, unknown.Count(u => u.Expansion == "DT"));
+        Assert.AreEqual(72, unknown.Count);
+    }
+
+    [DataTestMethod]
+    [DataRow(29788u, FishOceanTime.Night)]  // Sothis
+    [DataRow(29789u, FishOceanTime.Night)]  // Coral Manta
+    [DataRow(29790u, FishOceanTime.Sunset)] // Stonescale
+    [DataRow(29791u, FishOceanTime.Day)]    // Elasmosaurus
+    [DataRow(51687u, FishOceanTime.Always)] // Junior Jinbei
+    public void OceanTime_FromGatherBuddy(uint fishId, FishOceanTime expected)
+        => Assert.AreEqual(expected, FishCatchData.Entries[fishId].OceanTime);
+
+    [TestMethod]
+    public void OceanTime_RestrictedCount()
+        => Assert.AreEqual(62, FishCatchData.Entries.Values.Count(i => i.OceanTime != FishOceanTime.Always));
+
+    [TestMethod]
+    public void JuniorJinbei_KrillOrPlumpWorm()
+    {
+        var info = FishCatchData.Entries[51687];
+        Assert.AreEqual(29715u, info.BaitItemId);
+        CollectionAssert.AreEqual(new uint[] { 29716 }, info.AltBaits);
     }
 
     [DataTestMethod]
