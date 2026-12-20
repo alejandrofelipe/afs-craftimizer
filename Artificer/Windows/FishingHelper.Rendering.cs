@@ -256,10 +256,10 @@ public sealed unsafe partial class FishingHelper
     {
         var gap = 6 * ImGuiHelpers.GlobalScale;
         var alts = info.AltBaits ?? [];
-        // Missão que entrega duas iscas: mostra as duas ("/"), já que a fonte não diz qual delas é a certa.
+        // Duas iscas: missão que entrega as duas (a fonte não diz qual é a certa) ou peixe com isca por ponto (Junior Jinbei).
         var altNote = alts.Length == 0
             ? null
-            : $"Mission bait: {string.Join(" or ", new[] { info.BaitItemId }.Concat(alts).Select(ItemName))}";
+            : $"Bait: {string.Join(" or ", new[] { info.BaitItemId }.Concat(alts).Select(ItemName))}";
         DrawBaitWithState(info.BaitItemId, iconSize, altNote);
         foreach (var alt in alts)
         {

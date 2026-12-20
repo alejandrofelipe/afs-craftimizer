@@ -16,6 +16,9 @@ public static class OceanRouteTable
     private static (uint Limsa, uint Kugane)[] Rows
         => _rows ??= LuminaSheets.IKDRouteTableSheet.Select(r => (r.Route.RowId, r.Unknown0)).ToArray();
 
+    /// <summary>Last voyage whose real route differed from the schedule (set by the in-boat check; shown by the window).</summary>
+    public static (long Slot, uint Predicted, uint Actual)? LastMismatch { get; internal set; }
+
     public static (uint Limsa, uint Kugane) RoutesAt(int index)
         => index >= 0 && index < Rows.Length ? Rows[index] : (0, 0);
 

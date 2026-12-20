@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace Artificer.Application.Fishing;
 
 /// <summary>
-/// Auto-open latch for the mission fish headers of the spot list: each armed fish opens once, when it is
+/// Auto-open latch for the mission and blue fish headers of the fish list: each armed fish opens once, when it is
 /// actually drawn. A fish hidden by "Hide caught" stays pending and opens when it shows up again.
 /// </summary>
 public sealed class FishAutoOpen

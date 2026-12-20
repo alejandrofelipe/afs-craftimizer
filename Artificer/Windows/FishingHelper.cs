@@ -23,8 +23,8 @@ public sealed unsafe partial class FishingHelper : Window, IDisposable
     private bool _spotIsGuess; // spot vindo do palpite por posição (antes do 1º cast), não da mensagem de cast
     private uint _lastNonZeroSpotId;
     private ushort _lastMissionId;
-    private bool _autoOpenPending; // latch: aberto em Draw (missao) ate a secao do spot ser realmente desenhada
-    private readonly FishAutoOpen _autoOpen = new(); // headers de missão pendentes de abrir (sobrevive ao Hide caught)
+    private bool _autoOpenPending; // latch: aberto em Draw (missão/parada de oceano) até a lista ser realmente desenhada
+    private readonly FishAutoOpen _autoOpen = new(); // headers de missão/azuis pendentes de abrir (sobrevive ao Hide caught)
     private uint _cacheSpotId;
     private ushort _cacheMissionId;
     private SpotFishEntry[] _spotFish = [];

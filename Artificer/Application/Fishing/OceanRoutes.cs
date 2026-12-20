@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Artificer.Plugin;
+using Artificer.Utils;
 
 namespace Artificer.Application.Fishing;
 
@@ -38,6 +39,8 @@ public static class OceanRoutes
                 break;
             var time = z < route.Time.Count ? OceanVoyage.StopTime(route.Time[z].RowId) : FishOceanTime.Never;
             var name = spot.PlaceName.ValueNullable?.Name.ExtractText() ?? $"Stop {z + 1}";
+            if (time == FishOceanTime.Never) // horário novo num patch: a parada não filtra nenhum peixe (Load roda 1× por rota)
+                Log.Warning($"[OceanRoutes] Route {routeId} stop {z} ({name}) has unknown time {(z < route.Time.Count ? route.Time[z].RowId : 0)}; no fish will match it.");
             stops.Add(new OceanStop(name, time, spot.SpotMain.RowId, spot.SpotSub.RowId, Fish(spot.SpotMain.RowId), Fish(spot.SpotSub.RowId)));
         }
         return stops.Count == 0 ? null : stops.ToArray();

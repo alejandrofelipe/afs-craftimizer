@@ -89,4 +89,12 @@ public sealed class OceanVoyageTests
     public void Missing_OfStop_CountsSharedFishOnce()
         => Assert.AreEqual((1, 0), OceanVoyage.Missing(OceanVoyage.StopFish(Thavnair), FishOceanTime.Day, _ => FishOceanTime.Always,
             id => id != 51687, _ => false));
+
+    [TestMethod]
+    public void MissingText_ZeroIsNothingMissing()
+    {
+        Assert.AreEqual("nothing missing", OceanVoyage.MissingText(0, 0));
+        Assert.AreEqual("3 missing", OceanVoyage.MissingText(3, 0));
+        Assert.AreEqual("3 missing (1 blue)", OceanVoyage.MissingText(3, 1));
+    }
 }

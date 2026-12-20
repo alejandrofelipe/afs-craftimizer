@@ -1,10 +1,10 @@
 using Artificer.Application.Fishing;
 using Artificer.Utils;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
 using System;
 using System.Linq;
-using System.Numerics;
 
 namespace Artificer.Windows;
 
@@ -12,8 +12,9 @@ public sealed partial class OceanScheduleWindow
 {
     public override void Draw()
     {
-        var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var nowMs = OceanFishingReader.ServerNowMs();
         RefreshCache(nowMs);
+        RefreshLabels(nowMs);
         DrawHeader(nowMs);
 
         using var bar = ImRaii.TabBar("##oceanScheduleTabs");
@@ -46,23 +47,29 @@ public sealed partial class OceanScheduleWindow
             var next = OceanSchedule.DepartureTime(OceanSchedule.NextBoardableSlot(nowMs));
             ImGui.TextUnformatted($"Next departure: {LocalTime(next)} ({Countdown(next, nowMs)})");
         }
+        if (OceanRouteTable.LastMismatch is { } mismatch)
+        {
+            // Divergência vista no barco: a agenda pode estar desatualizada (epoch/tabela mudou num patch).
+            using (ImRaii.PushColor(ImGuiCol.Text, Colors.Durability))
+                ImGui.TextWrapped($"Schedule may be outdated: the {LocalTime(OceanSchedule.DepartureTime(mismatch.Slot))} voyage did not follow the predicted route. Times below may be wrong.");
+        }
     }
 
     private void DrawVoyages(long nowMs)
     {
-        ImGui.Checkbox("Only voyages with missing fish", ref _onlyMissing);
-        var shown = _onlyMissing ? _voyages.Where(v => v.Missing > 0).ToArray() : _voyages;
-        if (shown.Length == 0)
+        if (ImGui.Checkbox("Only voyages with missing fish", ref _onlyMissing))
+            ApplyFilters();
+        if (_shownVoyages.Length == 0)
         {
-            using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
-                ImGui.TextUnformatted("No voyages with missing fish in the next 24h");
+            ImGuiUtils.DrawEmptyState((int)FontAwesomeIcon.Ship, "No voyages with missing fish in the next 24h", "Turn off the filter to see every voyage.");
             return;
         }
-        foreach (var v in shown)
+        RefreshLabels(nowMs); // o filtro pode ter acabado de mudar
+        for (var i = 0; i < _shownVoyages.Length; i++)
         {
-            var d = v.Departure;
+            var v = _shownVoyages[i];
             // Cabeçalho curto (hora, contagem, porto) + pills: cabem em qualquer largura; a rota vai na linha de baixo.
-            var open = ImGui.CollapsingHeader($"{LocalTime(d.Time)} · {Countdown(d.Time, nowMs)}  {PortName(d.Port)}###voy{d.Slot}{d.Port}");
+            var open = ImGui.CollapsingHeader(_voyageLabels[i]);
             ImGui.SameLine();
             DrawMissingPills(v.Missing, v.Blue);
             using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
@@ -90,14 +97,14 @@ public sealed partial class OceanScheduleWindow
 
     private void DrawFish(long nowMs)
     {
-        ImGui.Checkbox("Blue only", ref _blueOnly);
-        var shown = _blueOnly ? _fish.Where(f => f.Fish.Blue).ToArray() : _fish;
-        if (shown.Length == 0)
+        if (ImGui.Checkbox("Blue only", ref _blueOnly))
+            ApplyFilters();
+        if (_shownFish.Length == 0)
         {
-            using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
-                ImGui.TextUnformatted(_fish.Length == 0 ? "All ocean fish are in your log" : "All blue ocean fish are in your log");
+            ImGuiUtils.DrawEmptyState((int)FontAwesomeIcon.Fish, _fish.Length == 0 ? "All ocean fish are in your log" : "All blue ocean fish are in your log");
             return;
         }
+        RefreshLabels(nowMs); // o filtro pode ter acabado de mudar
         using var table = ImRaii.Table("##oceanFish", 3, ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.BordersInnerH);
         if (!table)
             return;
@@ -105,8 +112,9 @@ public sealed partial class OceanScheduleWindow
         ImGui.TableSetupColumn("Where", ImGuiTableColumnFlags.WidthStretch, 1f);
         ImGui.TableSetupColumn("Next chance", ImGuiTableColumnFlags.WidthStretch, 1f);
         ImGui.TableHeadersRow();
-        foreach (var row in shown)
+        for (var i = 0; i < _shownFish.Length; i++)
         {
+            var row = _shownFish[i];
             ImGui.TableNextRow();
             ImGui.TableNextColumn();
             DrawFishName(row.Fish);
@@ -117,7 +125,7 @@ public sealed partial class OceanScheduleWindow
                 ImGui.TextWrapped(row.Where);
                 DrawChanceTags(chance.SpectralOnly, row.Weathers);
                 ImGui.TableNextColumn();
-                ImGui.TextWrapped($"{LocalTime(chance.Departure.Time)} ({Countdown(chance.Departure.Time, nowMs)}) · {PortName(chance.Departure.Port)}");
+                ImGui.TextWrapped(_fishNext[i]);
             }
             else
             {
@@ -128,13 +136,9 @@ public sealed partial class OceanScheduleWindow
         }
     }
 
-    private void DrawFishName(FishRef fish)
+    private static void DrawFishName(FishRef fish)
     {
-        var size = new Vector2(ImGui.GetTextLineHeight());
-        if (fish.Icon == 0)
-            ImGui.Dummy(size);
-        else
-            ImGui.Image(_plugin.IconManager.GetIconCached(fish.Icon).Handle, size);
+        PluginImGuiUtils.DrawItemIcon(fish.Id, ImGui.GetTextLineHeight());
         ImGui.SameLine();
         ImGui.TextUnformatted(fish.Name);
         if (fish.Blue)

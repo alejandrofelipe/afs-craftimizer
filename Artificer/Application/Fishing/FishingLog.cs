@@ -23,9 +23,10 @@ public static unsafe class FishingLog
     /// </summary>
     public static bool IsCaught(uint fishItemId)
     {
+        // Sem delegate (o núcleo puro abaixo aloca um closure por chamada): a agenda consulta ~259 peixes por frame.
         var player = PlayerState.Instance();
         return player != null && player->IsLoaded
-            && IsCaught(fishItemId, FishParameterByItem(), row => player->IsFishCaught(row));
+            && FishParameterByItem().TryGetValue(fishItemId, out var rowId) && player->IsFishCaught(rowId);
     }
 
     /// <summary>Pure core of <see cref="IsCaught(uint)"/>: item → FishParameter row → caught bit.</summary>

@@ -40,8 +40,8 @@ public sealed unsafe partial class FishingHelper
         var key = (snap.RouteId, snap.Zone, snap.Spectral);
         if (key != _oceanKey)
         {
-            _oceanKey = key;
             RebuildOceanCaches(stops, snap);
+            _oceanKey = key; // só depois do rebuild: se ele falhar, o próximo frame tenta de novo
             _autoOpenPending = true;
             _cacheSpotId = uint.MaxValue; // ao sair do barco, a v2 reconstrói o próprio cache (predadores incluídos)
         }
@@ -57,13 +57,14 @@ public sealed unsafe partial class FishingHelper
     // GatherBuddy ou ordem do IKDRouteTable mudou num patch.
     private void CheckSchedulePrediction(uint routeId)
     {
-        var slot = OceanSchedule.SlotAt(System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        var slot = OceanSchedule.SlotAt(OceanFishingReader.ServerNowMs());
         if (slot == _checkedSlot)
             return;
         _checkedSlot = slot;
-        var predicted = OceanSchedule.PredictedRoute(slot, OceanSchedule.PortOf(routeId), OceanRouteTable.RoutesAt);
-        if (predicted != routeId)
-            Log.Warning($"[OceanSchedule] Predicted route {predicted} for slot {slot} ({OceanSchedule.DepartureTime(slot):u}), but the voyage is route {routeId}. The schedule epoch may need an update.");
+        if (OceanSchedule.RouteMismatch(slot, routeId, OceanRouteTable.RoutesAt) is not { } predicted)
+            return;
+        OceanRouteTable.LastMismatch = (slot, predicted, routeId);
+        Log.Warning($"[OceanSchedule] Predicted route {predicted} for slot {slot} ({OceanSchedule.DepartureTime(slot):u}), but the voyage is route {routeId}. The schedule epoch may need an update.");
     }
 
     private void RebuildOceanCaches(IReadOnlyList<OceanStop> stops, OceanFishingSnapshot snap)
@@ -106,7 +107,7 @@ public sealed unsafe partial class FishingHelper
 
         if (_oceanOther.Length > 0)
         {
-            using var node = ImRaii.TreeNode($"Other times here: {_oceanOther.Length}##ocean_other");
+            using var node = ImRaii.TreeNode($"Other times here: {_oceanOther.Length}###ocean_other");
             if (node)
             {
                 using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
@@ -122,7 +123,7 @@ public sealed unsafe partial class FishingHelper
             // Só os peixes exclusivos do espectral: um que também sai no normal não é motivo para esperar a corrente.
             var (missing, blue) = OceanVoyage.Missing(OceanVoyage.SpectralOnlyFish(stop), stop.Time, OceanVoyage.TimeOf, FishingLog.IsCaught, OceanRoutes.IsBlue);
             using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
-                ImGui.TextWrapped(missing == 0 ? "Spectral current here: nothing missing" : $"Spectral current here: {MissingText(missing, blue)}");
+                ImGui.TextWrapped($"Spectral current here: {OceanVoyage.MissingText(missing, blue)}");
         }
 
         ImGui.Separator();
@@ -131,7 +132,7 @@ public sealed unsafe partial class FishingHelper
             var fish = OceanVoyage.StopFish(next);
             var (missing, blue) = OceanVoyage.Missing(fish, next.Time, OceanVoyage.TimeOf, FishingLog.IsCaught, OceanRoutes.IsBlue);
             using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
-                ImGui.TextWrapped($"Next: {next.Name} · {OceanVoyage.TimeName(next.Time)} · {MissingText(missing, blue)}");
+                ImGui.TextWrapped($"Next: {next.Name} · {OceanVoyage.TimeName(next.Time)} · {OceanVoyage.MissingText(missing, blue)}");
             // PushId: a mesma isca pode estar na barra da parada atual (ids dos botões não podem colidir).
             using (ImRaii.PushId("ocean_next"))
                 DrawBaitBar(fish.Where(id => (OceanVoyage.TimeOf(id) & next.Time) != FishOceanTime.Never && !FishingLog.IsCaught(id)));
@@ -142,9 +143,6 @@ public sealed unsafe partial class FishingHelper
                 ImGui.TextUnformatted("Last stop");
         }
     }
-
-    private static string MissingText(int missing, int blue)
-        => blue > 0 ? $"{missing} missing ({blue} blue)" : $"{missing} missing";
 
     private static string OceanTimesText(FishOceanTime time)
         => string.Join('/', OceanTimesInOrder.Where(t => (time & t) != FishOceanTime.Never).Select(OceanVoyage.TimeName));

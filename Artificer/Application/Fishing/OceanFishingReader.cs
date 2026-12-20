@@ -18,4 +18,11 @@ public static unsafe class OceanFishingReader
         return new OceanFishingSnapshot(director->CurrentRoute, director->CurrentZone, director->SpectralCurrentActive,
             director->Status == InstanceContentOceanFishing.OceanFishingStatus.Finished);
     }
+
+    /// <summary>Server clock (Unix ms) for the schedule; the PC clock only while the game hasn't synced it yet.</summary>
+    public static long ServerNowMs()
+    {
+        var seconds = FFXIVClientStructs.FFXIV.Client.System.Framework.Framework.GetServerTime();
+        return seconds > 0 ? seconds * 1000 : System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    }
 }

@@ -74,4 +74,8 @@ public static class OceanVoyage
 
     public static OceanStop? Next(IReadOnlyList<OceanStop> stops, uint zone)
         => zone + 1 < stops.Count ? stops[(int)zone + 1] : null;
+
+    /// <summary>"nothing missing", "3 missing" or "3 missing (1 blue)".</summary>
+    public static string MissingText(int missing, int blue)
+        => missing == 0 ? "nothing missing" : blue > 0 ? $"{missing} missing ({blue} blue)" : $"{missing} missing";
 }

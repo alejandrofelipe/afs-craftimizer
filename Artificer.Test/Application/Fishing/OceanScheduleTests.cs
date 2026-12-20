@@ -173,4 +173,34 @@ public sealed class OceanScheduleTests
         Assert.AreEqual("in 1h 00m", OceanSchedule.Countdown(E + H, E));
         Assert.AreEqual("in 2d 4h", OceanSchedule.Countdown(E + 52 * H, E));
     }
+
+    // --- minors da v3.1 ---
+
+    [TestMethod]
+    public void SetKey_OrderIndependent_DistinguishesSameCount()
+    {
+        Assert.AreEqual(OceanSchedule.SetKey([1, 2, 3]), OceanSchedule.SetKey([3, 1, 2]));
+        Assert.AreNotEqual(OceanSchedule.SetKey([1, 2, 3]), OceanSchedule.SetKey([1, 2, 4]));
+        Assert.AreEqual(3, OceanSchedule.SetKey([1, 2, 3]).Count);
+    }
+
+    [TestMethod]
+    public void DateLabel_TodayWeekdayThenMonthDay()
+    {
+        var now = new DateTime(2026, 12, 19, 20, 0, 0);
+        Assert.AreEqual("21:00", OceanSchedule.DateLabel(new DateTime(2026, 12, 19, 21, 0, 0), now));
+        Assert.AreEqual("Sun 01:00", OceanSchedule.DateLabel(new DateTime(2026, 12, 20, 1, 0, 0), now));
+        Assert.AreEqual("Fri 13:00", OceanSchedule.DateLabel(new DateTime(2026, 12, 25, 13, 0, 0), now));
+        Assert.AreEqual("Dec 26 13:00", OceanSchedule.DateLabel(new DateTime(2026, 12, 26, 13, 0, 0), now));
+        Assert.AreEqual("Dec 31 13:00", OceanSchedule.DateLabel(new DateTime(2026, 12, 31, 13, 0, 0), now));
+    }
+
+    [TestMethod]
+    public void RouteMismatch_OnlyWhenDifferent()
+    {
+        // Rotas nas faixas reais dos portos (Limsa 1–12, Kugane 13–21): slot 1 → (2, 14).
+        static (uint, uint) Real(int i) => ((uint)(i % 12) + 1, (uint)(i % 9) + 13);
+        Assert.IsNull(OceanSchedule.RouteMismatch(1, 2, Real));
+        Assert.AreEqual(14u, OceanSchedule.RouteMismatch(1, 15, Real)); // Kugane: previsto 14, real 15
+    }
 }

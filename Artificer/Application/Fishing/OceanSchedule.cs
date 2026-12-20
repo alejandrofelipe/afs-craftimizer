@@ -115,4 +115,41 @@ public static class OceanSchedule
             return $"in {(int)left.TotalDays}d {left.Hours}h";
         return left.TotalHours >= 1 ? $"in {(int)left.TotalHours}h {left.Minutes:00}m" : $"in {Math.Max(1, (int)left.TotalMinutes)}m";
     }
+
+    /// <summary>Order-independent key of a fish set: count plus a sum of mixed ids (another character with the same count differs).</summary>
+    public static (int Count, ulong Hash) SetKey(IEnumerable<uint> ids)
+    {
+        var count = 0;
+        ulong hash = 0;
+        foreach (var id in ids)
+        {
+            count++;
+            hash += Mix(id);
+        }
+        return (count, hash);
+    }
+
+    /// <summary>SplitMix64 finalizer: spreads one id over 64 bits for <see cref="SetKey"/>.</summary>
+    public static ulong Mix(uint id)
+    {
+        var z = id + 0x9E3779B97F4A7C15UL;
+        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
+        z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
+        return z ^ (z >> 31);
+    }
+
+    /// <summary>Local departure label: "HH:mm" today, "ddd HH:mm" within 6 days, "MMM d HH:mm" further out (no weekday ambiguity).</summary>
+    public static string DateLabel(DateTime local, DateTime nowLocal)
+    {
+        var days = (local.Date - nowLocal.Date).Days;
+        var format = days == 0 ? "HH:mm" : days is > 0 and <= 6 ? "ddd HH:mm" : "MMM d HH:mm";
+        return local.ToString(format, System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>Predicted route for the voyage's slot and port when it differs from the real one; null when they match.</summary>
+    public static uint? RouteMismatch(long slot, uint actualRouteId, Func<int, (uint Limsa, uint Kugane)> routesAt)
+    {
+        var predicted = PredictedRoute(slot, PortOf(actualRouteId), routesAt);
+        return predicted == actualRouteId ? null : predicted;
+    }
 }
