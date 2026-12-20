@@ -10,21 +10,21 @@ namespace Artificer.Application.Fishing;
 /// </summary>
 public static class OceanRouteTable
 {
-    private const uint FirstRoute = 1, LastRoute = 21;
-
     private static (uint Limsa, uint Kugane)[]? _rows;
     private static uint[]? _allFish;
 
-    public static (uint Limsa, uint Kugane) RoutesAt(int index)
-    {
-        _rows ??= LuminaSheets.IKDRouteTableSheet.Select(r => (r.Route.RowId, r.Unknown0)).ToArray();
-        return index >= 0 && index < _rows.Length ? _rows[index] : (0, 0);
-    }
+    private static (uint Limsa, uint Kugane)[] Rows
+        => _rows ??= LuminaSheets.IKDRouteTableSheet.Select(r => (r.Route.RowId, r.Unknown0)).ToArray();
 
-    /// <summary>Every fish that bites at some ocean stop (normal or spectral), distinct.</summary>
+    public static (uint Limsa, uint Kugane) RoutesAt(int index)
+        => index >= 0 && index < Rows.Length ? Rows[index] : (0, 0);
+
+    /// <summary>Every fish that bites at some stop of a scheduled route (normal or spectral), distinct.</summary>
     public static IReadOnlyList<uint> AllOceanFish()
-        => _allFish ??= Enumerable.Range((int)FirstRoute, (int)(LastRoute - FirstRoute + 1))
-            .SelectMany(r => OceanRoutes.Stops((uint)r) ?? [])
+        => _allFish ??= Rows.SelectMany(r => new[] { r.Limsa, r.Kugane })
+            .Where(r => r != 0)
+            .Distinct()
+            .SelectMany(r => OceanRoutes.Stops(r) ?? [])
             .SelectMany(OceanVoyage.StopFish)
             .Distinct()
             .ToArray();

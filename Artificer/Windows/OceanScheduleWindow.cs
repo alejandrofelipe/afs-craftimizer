@@ -27,15 +27,15 @@ public sealed partial class OceanScheduleWindow : Window, IDisposable
     private static readonly Dictionary<uint, string> WeatherNames = [];
 
     private sealed record FishRef(uint Id, string Name, ushort Icon, bool Blue);
-    private sealed record StopRow(string Header, (FishRef Fish, bool SpectralOnly)[] Missing);
+    private sealed record StopRow(string Header, (FishRef Fish, bool SpectralOnly, string? Weathers)[] Missing);
     private sealed record VoyageRow(OceanDeparture Departure, string Route, int Missing, int Blue, StopRow[] Stops);
-    private sealed record FishRow(FishRef Fish, OceanChance? Chance, string? Weathers);
+    private sealed record FishRow(FishRef Fish, OceanChance? Chance, string? Weathers, string Where);
 
     public OceanScheduleWindow(global::Artificer.Plugin.Plugin plugin) : base("Ocean Fishing Schedule###ArtificerOceanSchedule")
     {
         _plugin = plugin;
         IsOpen = false;
-        Size = new(560, 420);
+        Size = new(720, 480);
         SizeCondition = ImGuiCond.FirstUseEver;
         _plugin.WindowSystem.AddWindow(this);
     }
@@ -49,36 +49,34 @@ public sealed partial class OceanScheduleWindow : Window, IDisposable
     private void RefreshCache(long nowMs)
     {
         var missing = OceanRouteTable.AllOceanFish().Where(id => !FishingLog.IsCaught(id)).ToHashSet();
-        var key = (OceanSchedule.NextBoardableSlot(nowMs), missing.Count);
+        var key = (Slot: OceanSchedule.NextBoardableSlot(nowMs), Missing: missing.Count);
         if (key == _cacheKey)
             return;
         _cacheKey = key;
-        _voyages = OceanSchedule.Upcoming(key.Item1, HorizonSlots, OceanRouteTable.RoutesAt).Select(d => BuildVoyage(d, missing)).ToArray();
-        _fish = missing.Select(id => new FishRow(Ref(id),
-                OceanSchedule.NextChance(id, key.Item1, OceanRouteTable.RoutesAt, OceanRoutes.Stops, OceanVoyage.TimeOf),
-                WeathersText(id)))
-            .OrderByDescending(f => f.Fish.Blue)
-            .ThenBy(f => f.Chance?.Departure.Slot ?? long.MaxValue)
-            .ThenBy(f => f.Chance?.Departure.Port)
-            .ThenBy(f => f.Fish.Name, StringComparer.Ordinal)
-            .ToArray();
+        _voyages = OceanSchedule.Upcoming(key.Slot, HorizonSlots, OceanRouteTable.RoutesAt).Select(d => BuildVoyage(d, missing)).ToArray();
+        var rows = missing.Select(id =>
+        {
+            var chance = OceanSchedule.NextChance(id, key.Slot, OceanRouteTable.RoutesAt, OceanRoutes.Stops, OceanVoyage.TimeOf);
+            var where = chance == null ? string.Empty : $"{chance.Stop.Name} · {OceanVoyage.TimeName(chance.Stop.Time)}";
+            return new FishRow(Ref(id), chance, WeathersText(id), where);
+        });
+        _fish = OceanSchedule.OrderFish(rows, f => f.Fish.Blue, f => f.Chance, f => f.Fish.Name).ToArray();
     }
 
     private static VoyageRow BuildVoyage(OceanDeparture departure, HashSet<uint> missing)
     {
         var stops = OceanRoutes.Stops(departure.RouteId) ?? [];
-        var rows = stops.Select(stop =>
-        {
-            var spectralOnly = OceanVoyage.SpectralOnlyFish(stop).ToHashSet();
-            var fish = OceanVoyage.StopFish(stop)
-                .Where(id => missing.Contains(id) && (OceanVoyage.TimeOf(id) & stop.Time) != FishOceanTime.Never)
-                .Select(id => (Ref(id), spectralOnly.Contains(id)))
-                .ToArray();
-            return new StopRow($"{stop.Name} · {OceanVoyage.TimeName(stop.Time)}", fish);
-        }).ToArray();
-        var all = rows.SelectMany(r => r.Missing.Select(m => m.Fish)).DistinctBy(f => f.Id).ToArray();
-        var route = stops.Count == 0 ? $"Route #{departure.RouteId}" : string.Join(" > ", stops.Select(s => s.Name));
-        return new VoyageRow(departure, route, all.Length, all.Count(f => f.Blue), rows);
+        var byStop = OceanSchedule.MissingByStop(stops, missing, OceanVoyage.TimeOf);
+        var rows = byStop.Select(s => new StopRow(
+                $"{s.Stop.Name} · {OceanVoyage.TimeName(s.Stop.Time)}",
+                s.Fish.Select(f => (Ref(f.FishId), f.SpectralOnly, WeathersText(f.FishId))).ToArray()))
+            .ToArray();
+        var (count, blue) = OceanSchedule.VoyageCount(byStop, OceanRoutes.IsBlue);
+        // Rota compacta com o horário de cada parada: "Galadion Bay (N) > Southern Strait of Merlthor (D) > ...".
+        var route = stops.Count == 0
+            ? $"Route #{departure.RouteId}"
+            : string.Join(" > ", stops.Select(s => $"{s.Name} ({OceanVoyage.TimeName(s.Time)[..1]})"));
+        return new VoyageRow(departure, route, count, blue, rows);
     }
 
     private static FishRef Ref(uint id)
@@ -112,13 +110,7 @@ public sealed partial class OceanScheduleWindow : Window, IDisposable
             : local.ToString("ddd HH:mm", CultureInfo.InvariantCulture);
     }
 
-    private static string Countdown(DateTimeOffset until, long nowMs)
-    {
-        var left = TimeSpan.FromMilliseconds(Math.Max(0, until.ToUnixTimeMilliseconds() - nowMs));
-        if (left.TotalDays >= 1)
-            return $"{(int)left.TotalDays}d {left.Hours}h";
-        return left.TotalHours >= 1 ? $"{(int)left.TotalHours}h {left.Minutes:00}m" : $"{Math.Max(1, (int)Math.Ceiling(left.TotalMinutes))}m";
-    }
+    private static string Countdown(DateTimeOffset until, long nowMs) => OceanSchedule.Countdown(until.ToUnixTimeMilliseconds(), nowMs);
 
     private static string PortName(OceanPort port) => port == OceanPort.Limsa ? "Limsa" : "Kugane";
 }

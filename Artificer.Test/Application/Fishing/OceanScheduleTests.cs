@@ -95,4 +95,82 @@ public sealed class OceanScheduleTests
     [TestMethod]
     public void PredictedRoute_UsesPortColumn()
         => Assert.AreEqual(201u, OceanSchedule.PredictedRoute(145, OceanPort.Kugane, RoutesAt));
+
+    // --- correções da revisão final ---
+
+    private static readonly OceanStop DayStop = new("D", FishOceanTime.Day, 1, 2, [10, 11], [12]);
+    private static readonly OceanStop NightStop = new("N", FishOceanTime.Night, 3, 4, [10], [13]);
+
+    [TestMethod]
+    public void MissingByStop_FiltersCaughtAndStopTime()
+    {
+        // 11 é Night-only: não sai na parada Day. 12 já foi pescado.
+        FishOceanTime Time(uint id) => id == 11 ? FishOceanTime.Night : FishOceanTime.Always;
+        var rows = OceanSchedule.MissingByStop([DayStop, NightStop], new HashSet<uint> { 10, 11, 13 }, Time);
+        Assert.AreEqual("10", string.Join(',', rows[0].Fish.Select(f => f.FishId)));
+        Assert.AreEqual("10,13", string.Join(',', rows[1].Fish.Select(f => f.FishId)));
+        Assert.IsTrue(rows[1].Fish.Single(f => f.FishId == 13).SpectralOnly);
+        Assert.IsFalse(rows[1].Fish.Single(f => f.FishId == 10).SpectralOnly);
+    }
+
+    [TestMethod]
+    public void VoyageCount_DistinctAcrossStops()
+    {
+        var rows = OceanSchedule.MissingByStop([DayStop, NightStop], new HashSet<uint> { 10, 13 }, _ => FishOceanTime.Always);
+        Assert.AreEqual((2, 1), OceanSchedule.VoyageCount(rows, id => id == 13)); // 10 nas duas paradas conta 1
+    }
+
+    [TestMethod]
+    public void OrderFish_BlueThenSlotThenPortThenName_NullLast()
+    {
+        var stop = DayStop;
+        OceanChance At(long slot, OceanPort port) => new(new OceanDeparture(slot, OceanSchedule.DepartureTime(slot), port, 1), stop, false);
+        var rows = new (string Name, bool Blue, OceanChance? Chance)[]
+        {
+            ("Zed", false, At(1, OceanPort.Limsa)),
+            ("NoChance", false, null),
+            ("Amy", false, At(1, OceanPort.Kugane)),
+            ("Bob", false, At(1, OceanPort.Limsa)),
+            ("Early", false, At(0, OceanPort.Kugane)),
+            ("BlueLate", true, At(9, OceanPort.Limsa)),
+        };
+        var order = OceanSchedule.OrderFish(rows, r => r.Blue, r => r.Chance, r => r.Name).Select(r => r.Name);
+        Assert.AreEqual("BlueLate,Early,Bob,Zed,Amy,NoChance", string.Join(',', order));
+    }
+
+    [TestMethod]
+    public void NextChance_EarliestOfTwoWins()
+    {
+        // Peixe 7 (Always) sai na rota 100 (slot 0) e na 101 (slot 1): vence o slot 0.
+        var chance = OceanSchedule.NextChance(7, 0, RoutesAt, StopsOf, _ => FishOceanTime.Always);
+        Assert.AreEqual(0, chance!.Departure.Slot);
+    }
+
+    [TestMethod]
+    public void NextChance_WrapsPastLoopEnd()
+    {
+        // A partir do slot 143 o índice 0 (rota 100, Day) volta no slot 144.
+        var chance = OceanSchedule.NextChance(7, 143, RoutesAt, StopsOf, _ => FishOceanTime.Day);
+        Assert.AreEqual(144, chance!.Departure.Slot);
+        Assert.AreEqual(100u, chance.Departure.RouteId);
+    }
+
+    [TestMethod]
+    public void NextChance_KuganePort()
+    {
+        IReadOnlyList<OceanStop>? Kugane(uint route) => route == 200 ? [new OceanStop("K", FishOceanTime.Always, 5, 6, [42], [])] : null;
+        var chance = OceanSchedule.NextChance(42, 0, RoutesAt, Kugane, _ => FishOceanTime.Always);
+        Assert.AreEqual(OceanPort.Kugane, chance!.Departure.Port);
+    }
+
+    [TestMethod]
+    public void Countdown_Formats()
+    {
+        Assert.AreEqual("boarding now", OceanSchedule.Countdown(E, E));
+        Assert.AreEqual("boarding now", OceanSchedule.Countdown(E, E + 60_000));
+        Assert.AreEqual("in 1m", OceanSchedule.Countdown(E + 30_000, E));
+        Assert.AreEqual("in 59m", OceanSchedule.Countdown(E + 59 * 60_000 + 30_000, E));
+        Assert.AreEqual("in 1h 00m", OceanSchedule.Countdown(E + H, E));
+        Assert.AreEqual("in 2d 4h", OceanSchedule.Countdown(E + 52 * H, E));
+    }
 }

@@ -39,12 +39,12 @@ public sealed partial class OceanScheduleWindow
             using (ImRaii.PushColor(ImGuiCol.Text, Colors.Good))
                 ImGui.TextUnformatted("Boarding now");
             ImGui.SameLine();
-            ImGui.TextUnformatted($"· closes in {Countdown(closes, nowMs)}");
+            ImGui.TextUnformatted($"· closes {Countdown(closes, nowMs)}");
         }
         else
         {
             var next = OceanSchedule.DepartureTime(OceanSchedule.NextBoardableSlot(nowMs));
-            ImGui.TextUnformatted($"Next departure: {LocalTime(next)} (in {Countdown(next, nowMs)})");
+            ImGui.TextUnformatted($"Next departure: {LocalTime(next)} ({Countdown(next, nowMs)})");
         }
     }
 
@@ -61,10 +61,12 @@ public sealed partial class OceanScheduleWindow
         foreach (var v in shown)
         {
             var d = v.Departure;
-            var open = ImGui.CollapsingHeader(
-                $"{LocalTime(d.Time)} · in {Countdown(d.Time, nowMs)}  {PortName(d.Port)}  {v.Route}###voy{d.Slot}{d.Port}");
+            // Cabeçalho curto (hora, contagem, porto) + pills: cabem em qualquer largura; a rota vai na linha de baixo.
+            var open = ImGui.CollapsingHeader($"{LocalTime(d.Time)} · {Countdown(d.Time, nowMs)}  {PortName(d.Port)}###voy{d.Slot}{d.Port}");
             ImGui.SameLine();
             DrawMissingPills(v.Missing, v.Blue);
+            using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
+                ImGui.TextWrapped(v.Route);
             if (!open)
                 continue;
             using var indent = ImRaii.PushIndent();
@@ -73,8 +75,15 @@ public sealed partial class OceanScheduleWindow
                 using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted, stop.Missing.Length == 0))
                     ImGui.TextUnformatted(stop.Missing.Length == 0 ? $"{stop.Header}: nothing missing" : stop.Header);
                 using var fishIndent = ImRaii.PushIndent();
-                foreach (var (fish, spectralOnly) in stop.Missing)
-                    DrawFishName(fish, spectralOnly, null);
+                foreach (var (fish, spectralOnly, weathers) in stop.Missing)
+                {
+                    DrawFishName(fish);
+                    if (spectralOnly || weathers != null)
+                    {
+                        ImGui.SameLine();
+                        DrawChanceTags(spectralOnly, weathers);
+                    }
+                }
             }
         }
     }
@@ -100,13 +109,15 @@ public sealed partial class OceanScheduleWindow
         {
             ImGui.TableNextRow();
             ImGui.TableNextColumn();
-            DrawFishName(row.Fish, row.Chance?.SpectralOnly ?? false, row.Weathers);
+            DrawFishName(row.Fish);
             ImGui.TableNextColumn();
             if (row.Chance is { } chance)
             {
-                ImGui.TextUnformatted($"{chance.Stop.Name} · {OceanVoyage.TimeName(chance.Stop.Time)}");
+                // Avisos de chance numa linha própria, para não serem cortados em nomes longos.
+                ImGui.TextWrapped(row.Where);
+                DrawChanceTags(chance.SpectralOnly, row.Weathers);
                 ImGui.TableNextColumn();
-                ImGui.TextUnformatted($"{LocalTime(chance.Departure.Time)} (in {Countdown(chance.Departure.Time, nowMs)}) · {PortName(chance.Departure.Port)}");
+                ImGui.TextWrapped($"{LocalTime(chance.Departure.Time)} ({Countdown(chance.Departure.Time, nowMs)}) · {PortName(chance.Departure.Port)}");
             }
             else
             {
@@ -117,7 +128,7 @@ public sealed partial class OceanScheduleWindow
         }
     }
 
-    private void DrawFishName(FishRef fish, bool spectralOnly, string? weathers)
+    private void DrawFishName(FishRef fish)
     {
         var size = new Vector2(ImGui.GetTextLineHeight());
         if (fish.Icon == 0)
@@ -131,15 +142,20 @@ public sealed partial class OceanScheduleWindow
             ImGui.SameLine();
             ImGuiUtils.DrawBadgePill("blue", Colors.OceanBlue);
         }
+    }
+
+    // Avisos de que a viagem só dá a CHANCE: "spectral" (depende da corrente) e "weather" (depende do clima).
+    private static void DrawChanceTags(bool spectralOnly, string? weathers)
+    {
         if (spectralOnly)
         {
-            ImGui.SameLine();
             ImGuiUtils.DrawBadgePill("spectral", Colors.OceanBlue);
             ImGuiUtils.HoveredTooltip("Only bites during the spectral current, which may not appear on this voyage.");
+            if (weathers != null)
+                ImGui.SameLine();
         }
         if (weathers != null)
         {
-            ImGui.SameLine();
             ImGuiUtils.DrawBadgePill("weather", Colors.Durability);
             ImGuiUtils.HoveredTooltip($"Needs weather: {weathers}");
         }

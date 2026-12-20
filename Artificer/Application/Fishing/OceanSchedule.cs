@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Artificer.Application.Fishing;
 
@@ -10,6 +11,9 @@ public readonly record struct OceanDeparture(long Slot, DateTimeOffset Time, Oce
 
 /// <summary>Next departure whose route passes a stop where the fish can bite at that stop's time.</summary>
 public sealed record OceanChance(OceanDeparture Departure, OceanStop Stop, bool SpectralOnly);
+
+/// <summary>Fish still missing at one stop of a voyage (stop time already applied).</summary>
+public sealed record StopMissing(OceanStop Stop, (uint FishId, bool SpectralOnly)[] Fish);
 
 /// <summary>
 /// Pure Ocean Fishing schedule: a 144-slot loop of 2-hour voyages (12 days) counted from GatherBuddy's
@@ -73,5 +77,42 @@ public static class OceanSchedule
     {
         var (limsa, kugane) = routesAt(TableIndex(slot));
         return port == OceanPort.Limsa ? limsa : kugane;
+    }
+
+    /// <summary>Per stop, the missing fish that bite at that stop's time; spectral-only flag per fish.</summary>
+    public static StopMissing[] MissingByStop(IReadOnlyList<OceanStop> stops, IReadOnlySet<uint> missing, Func<uint, FishOceanTime> timeOf)
+        => stops.Select(stop =>
+        {
+            var spectralOnly = OceanVoyage.SpectralOnlyFish(stop).ToHashSet();
+            var fish = OceanVoyage.StopFish(stop)
+                .Where(id => missing.Contains(id) && (timeOf(id) & stop.Time) != FishOceanTime.Never)
+                .Select(id => (id, spectralOnly.Contains(id)))
+                .ToArray();
+            return new StopMissing(stop, fish);
+        }).ToArray();
+
+    /// <summary>Missing fish of a voyage, counted once even when two stops share it.</summary>
+    public static (int Missing, int Blue) VoyageCount(IEnumerable<StopMissing> stops, Func<uint, bool> isBlue)
+    {
+        var all = stops.SelectMany(s => s.Fish.Select(f => f.FishId)).Distinct().ToArray();
+        return (all.Length, all.Count(isBlue));
+    }
+
+    /// <summary>Fish tab order: blue first, then earliest chance (none last), Limsa before Kugane, then name.</summary>
+    public static IEnumerable<T> OrderFish<T>(IEnumerable<T> rows, Func<T, bool> isBlue, Func<T, OceanChance?> chance, Func<T, string> name)
+        => rows.OrderByDescending(isBlue)
+            .ThenBy(r => chance(r)?.Departure.Slot ?? long.MaxValue)
+            .ThenBy(r => chance(r)?.Departure.Port ?? OceanPort.Kugane)
+            .ThenBy(name, StringComparer.Ordinal);
+
+    /// <summary>"boarding now" once departed (the boardable slot), else "in 1h 05m" / "in 12m" / "in 2d 4h".</summary>
+    public static string Countdown(long untilMs, long nowMs)
+    {
+        if (untilMs <= nowMs)
+            return "boarding now";
+        var left = TimeSpan.FromMilliseconds(untilMs - nowMs);
+        if (left.TotalDays >= 1)
+            return $"in {(int)left.TotalDays}d {left.Hours}h";
+        return left.TotalHours >= 1 ? $"in {(int)left.TotalHours}h {left.Minutes:00}m" : $"in {Math.Max(1, (int)left.TotalMinutes)}m";
     }
 }
