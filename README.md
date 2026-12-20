@@ -3,7 +3,7 @@
 **Fork mantido por:** alejandrofelipe  
 **Autor original:** Asriel (WorkingRobot)  
 **Repositório original:** https://github.com/WorkingRobot/Craftimizer  
-**Versão atual:** 2.37.0.0 · FFXIV 7.51+ · Dalamud.NET.Sdk 15.0.0
+**Versão atual:** 2.37.1.0 · FFXIV 7.51+ · Dalamud.NET.Sdk 15.0.0
 
 ---
 
@@ -17,7 +17,7 @@ Artificer.UI/          ← Biblioteca de UI compartilhada (sem Dalamud, ImGui.NE
 Artificer.UIStudio/    ← App desktop standalone para testar UI sem o FFXIV rodando
 Artificer.Simulator/   ← Lógica de simulação de crafting (puro C#, sem dependências externas)
 Artificer.Solver/      ← Algoritmos MCTS, genético e Raphael
-Artificer.Test/        ← 518 testes cobrindo Simulator, Solver, listas, fishing e UI
+Artificer.Test/        ← 522 testes cobrindo Simulator, Solver, listas, fishing e UI
 Artificer.Benchmark/   ← Benchmarks de performance do solver
 ```
 
@@ -173,6 +173,7 @@ Parâmetros configuráveis: iterações (até 1.500.000), constante de exploraç
 - 🐛 Fix: **Fishing Helper — polimento:** checkbox "Hide caught" alinhado ao cabeçalho, à direita e quebrando de linha quando o nome do ponto é longo (antes estourava a janela); header de peixe de missão escondido pelo filtro abre quando reaparece; o primeiro desenho da janela de pesca deixou de travar (índice do Fishing Log e JIT do código de desenho antecipados numa thread de fundo)
 - **Fishing Helper — Ocean Fishing:** na viagem, a janela abre sozinha (de Fisher) e mostra a **parada atual** — peixes do ponto normal ou do **espectral** conforme a corrente, só os que mordem no **horário** da parada (dia/pôr do sol/noite), com os **peixes azuis** em destaque e seus requisitos (isca, predadores) — mais "Other times here", o que espera no ponto espectral e um rodapé **"Next:"** com o que falta e as iscas da próxima parada. Respeita o "Hide caught" e tem toggle próprio na aba Fishing. Dataset ganhou o horário de oceano de cada peixe (GatherBuddy) e a isca do Junior Jinbei (Teamcraft)
 - **Fishing Helper — agenda de Ocean Fishing:** nova janela **"Ocean Fishing Schedule"** (`/oceanschedule` ou botão na aba Fishing) que diz **quando embarcar** para os peixes de oceano que faltam no seu log. Aba **Voyages**: as próximas 24 h dos dois portos (Limsa/Kugane) com hora local, contagem regressiva, rota com o horário de cada parada e "N missing · M blue", expandindo para o que falta em cada parada. Aba **Fish**: cada peixe que falta (azuis primeiro) com onde sai e a **próxima chance** no ciclo de 12 dias, com tags **spectral** (depende da corrente) e **weather** (depende do clima). Calculado localmente a partir da tabela de rotas do jogo e do ponto de partida do GatherBuddy; no barco, a rota real é conferida com a prevista e uma divergência vai para o log
+- 🐛 Fix: **Fishing Helper — polimento do Ocean Fishing:** a agenda usa o **horário do servidor** (sem aviso falso perto da hora cheia com o relógio do PC adiantado/atrasado), atualiza ao trocar de personagem e na virada do dia, faz menos trabalho por frame, mostra datas distantes como "Dec 26 13:00" e avisa na própria janela ("Schedule may be outdated") se uma viagem fugir da rota prevista. No barco: tooltip de isca "Bait: X or Y" (o Junior Jinbei aparecia como isca de missão), "nothing missing" no lugar de "0 missing" e "Other times here" mantém o estado aberto
 
 ---
 
@@ -206,7 +207,7 @@ UI Studio:
 "C:\Users\aleja\scoop\apps\dotnet-sdk\current\dotnet.exe" run --project Artificer.UIStudio
 ```
 
-Testes (518 testes cobrindo Simulator, Solver, listas, fishing e UI):
+Testes (522 testes cobrindo Simulator, Solver, listas, fishing e UI):
 ```powershell
 "C:\Users\aleja\scoop\apps\dotnet-sdk\current\dotnet.exe" test
 ```
