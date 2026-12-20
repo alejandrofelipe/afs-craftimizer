@@ -55,6 +55,8 @@ public static class Colors
     public static readonly Vector4 CosmicLocked   = new(0.22f, 0.22f, 0.28f, 1f); // #383847 dim
     /// <summary>Stellar Mission active indicator.</summary>
     public static readonly Vector4 CosmicMission  = new(0.94f, 0.72f, 0.19f, 1f); // #F0B830 amber
+    /// <summary>Ocean Fishing: blue fish pill and spectral current.</summary>
+    public static readonly Vector4 OceanBlue      = new(0.290f, 0.722f, 1.000f, 1f); // #4AB8FF
     /// <summary>Upgrade threshold marker line on the research bar.</summary>
     public static readonly Vector4 CosmicUpgrade  = new(0.60f, 0.45f, 0.90f, 1f); // #9973E6 light violet
     /// <summary>Background tint for a recently-updated research row (10 s highlight).</summary>

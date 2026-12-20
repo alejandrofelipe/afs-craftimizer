@@ -34,6 +34,12 @@ public sealed unsafe partial class FishingHelper
 
     public override void Draw()
     {
+        if (_oceanStop != null)
+        {
+            DrawOcean();
+            return;
+        }
+
         if (_mission is { } mission)
         {
             ImGuiUtils.DrawSectionHeader("Mission", () =>
@@ -58,37 +64,48 @@ public sealed unsafe partial class FishingHelper
                     ImGuiUtils.HoveredTooltip("Nearest fishing spot in this zone. Confirmed when you cast your line.");
                 DrawHideCaughtCheckbox();
             });
-            // Sem alocação por frame com o filtro desligado; ligado, a lista é pequena (peixes do spot).
-            IReadOnlyList<SpotFishEntry> shown = _plugin.Configuration.FishingHideCaught
-                ? FishingLogFilter.Visible(_spotFish, f => f.Id, true, FishingLog.IsCaught)
-                : _spotFish;
-            DrawSpotBaits(shown);
-            if (shown.Count == 0 && _spotFish.Length > 0)
+            DrawFishList(_spotFish);
+        }
+    }
+
+    // Lista do ponto (v2) ou da parada (Ocean): barra de iscas, Hide caught, headers em collapse com pill e auto-abrir.
+    private void DrawFishList(SpotFishEntry[] all)
+    {
+        // Sem alocação por frame com o filtro desligado; ligado, a lista é pequena (peixes do spot).
+        IReadOnlyList<SpotFishEntry> shown = _plugin.Configuration.FishingHideCaught
+            ? FishingLogFilter.Visible(all, f => f.Id, true, FishingLog.IsCaught)
+            : all;
+        DrawSpotBaits(shown);
+        if (shown.Count == 0 && all.Length > 0)
+        {
+            using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
+                ImGui.TextUnformatted("All fish here are in your log");
+        }
+        if (_autoOpenPending)
+        {
+            // Arma por peixe: um header de missão/azul escondido pelo filtro abre quando reaparecer.
+            _autoOpen.Arm(all.Where(f => f.IsMission || f.IsBlue).Select(f => f.Id));
+            _autoOpenPending = false; // lista realmente desenhada: consome o gatilho
+        }
+        foreach (var fish in shown)
+        {
+            if ((fish.IsMission || fish.IsBlue) && _autoOpen.TakeOpen(fish.Id))
+                ImGui.SetNextItemOpen(true, ImGuiCond.Always);
+            var open = ImGui.CollapsingHeader(fish.Label);
+            if (fish.IsMission)
             {
-                using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
-                    ImGui.TextUnformatted("All fish here are in your log");
+                ImGui.SameLine();
+                ImGuiUtils.DrawBadgePill("mission", Colors.CosmicMission);
             }
-            if (_autoOpenPending)
+            else if (fish.IsBlue)
             {
-                // Arma por peixe: um header de missão escondido pelo filtro abre quando reaparecer.
-                _autoOpen.Arm(_spotFish.Where(f => f.IsMission).Select(f => f.Id));
-                _autoOpenPending = false; // seção do spot realmente desenhada: consome o gatilho
+                ImGui.SameLine();
+                ImGuiUtils.DrawBadgePill("blue", Colors.OceanBlue);
             }
-            foreach (var fish in shown)
+            if (open)
             {
-                if (fish.IsMission && _autoOpen.TakeOpen(fish.Id))
-                    ImGui.SetNextItemOpen(true, ImGuiCond.Always);
-                var open = ImGui.CollapsingHeader(fish.Label);
-                if (fish.IsMission)
-                {
-                    ImGui.SameLine();
-                    ImGuiUtils.DrawBadgePill("mission", Colors.CosmicMission);
-                }
-                if (open)
-                {
-                    using (ImRaii.PushIndent())
-                        DrawFishCard(fish.Id, fish.Name, fish.Icon, 0);
-                }
+                using (ImRaii.PushIndent())
+                    DrawFishCard(fish.Id, fish.Name, fish.Icon, 0);
             }
         }
     }
@@ -292,10 +309,12 @@ public sealed unsafe partial class FishingHelper
     }
 
     // Barra de iscas do spot: iscas distintas dos peixes visíveis; moldura colorida pelo estoque, clique copia o nome.
-    private void DrawSpotBaits(IReadOnlyList<SpotFishEntry> fish)
+    private void DrawSpotBaits(IReadOnlyList<SpotFishEntry> fish) => DrawBaitBar(fish.Select(f => f.Id));
+
+    private void DrawBaitBar(IEnumerable<uint> fishIds)
     {
         var baits = FishingBaitSummary.Baits(
-            fish.Select(f => f.Id),
+            fishIds,
             id => FishCatchData.Entries.TryGetValue(id, out var info) ? [info.BaitItemId, .. info.AltBaits ?? []] : []);
         if (baits.Count == 0)
             return;

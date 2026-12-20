@@ -33,7 +33,7 @@ public sealed unsafe partial class FishingHelper : Window, IDisposable
     private uint[] _trackedPredators = [];
     private bool ShouldOpen { get; set; }
 
-    private sealed record SpotFishEntry(uint Id, string Name, ushort Icon, string Label, bool IsMission);
+    private sealed record SpotFishEntry(uint Id, string Name, ushort Icon, string Label, bool IsMission, bool IsBlue = false);
 
     public FishingHelper(global::Artificer.Plugin.Plugin plugin) : base("Fishing Helper###ArtificerFishingHelper")
     {
@@ -72,10 +72,14 @@ public sealed unsafe partial class FishingHelper : Window, IDisposable
     private bool CalculateShouldOpen()
     {
         var config = _plugin.Configuration;
-        if (!config.EnableCosmicFishingHelper && !config.EnableFishingSpotHelper)
+        if (!config.EnableCosmicFishingHelper && !config.EnableFishingSpotHelper && !config.EnableOceanFishingHelper)
             return false;
         if (Service.Objects.LocalPlayer is not { } player || player.ClassJob.RowId != 18) // FSH
             return false;
+
+        // Na viagem de Ocean Fishing o modo Ocean substitui missão e ponto (pontos de oceano não entram na v2).
+        if (UpdateOceanMode(config))
+            return true;
 
         _mission = null;
         ushort activeMissionId = 0;
@@ -149,25 +153,30 @@ public sealed unsafe partial class FishingHelper : Window, IDisposable
         _spotFish = _spot is { } spot
             ? spot.FishItemIds
                 .OrderBy(id => missionIds.Contains(id) ? 0 : 1) // OrderBy é estável
-                .Select(id =>
-                {
-                    var name = ItemName(id);
-                    var icon = LuminaSheets.ItemSheet.GetRowOrDefault(id)?.Icon ?? 0;
-                    return new SpotFishEntry(id, name, icon, $"{name}##fish{spot.RowId}_{id}", missionIds.Contains(id));
-                })
+                .Select(id => MakeEntry(id, spot.RowId, missionIds.Contains(id)))
                 .ToArray()
             : [];
 
         IEnumerable<uint> fish = _mission?.Fish.Select(f => f.ItemId) ?? [];
         if (_spot != null)
             fish = fish.Concat(_spot.FishItemIds);
-        _trackedPredators = fish.Distinct()
+        _trackedPredators = TrackedPredators(fish);
+    }
+
+    private static SpotFishEntry MakeEntry(uint id, uint spotRowId, bool isMission, bool isBlue = false)
+    {
+        var name = ItemName(id);
+        var icon = LuminaSheets.ItemSheet.GetRowOrDefault(id)?.Icon ?? 0;
+        return new SpotFishEntry(id, name, icon, $"{name}##fish{spotRowId}_{id}", isMission, isBlue);
+    }
+
+    private static uint[] TrackedPredators(IEnumerable<uint> fish)
+        => fish.Distinct()
             .SelectMany(id => FishCatchData.Entries.TryGetValue(id, out var info) && info.Predators is { } preds
                 ? preds.Select(p => p.FishId)
                 : [])
             .Distinct()
             .ToArray();
-    }
 
     public override void PreDraw()  { base.PreDraw(); Theme.Push(); }
     public override void PostDraw() { Theme.Pop(); base.PostDraw(); }
