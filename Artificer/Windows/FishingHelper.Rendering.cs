@@ -1,7 +1,6 @@
 using Artificer.Application.Fishing;
 using Artificer.Plugin;
 using Artificer.Utils;
-using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;

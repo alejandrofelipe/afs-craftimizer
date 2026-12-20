@@ -20,6 +20,7 @@ StudioApp.Run(
     new TooltipsStory(),
     new AlertStory(),
     new BadgesStory(),
+    new FishCardStory(),
     new SearchableComboStory(),
     // Pages
     new MacroEditorStory(),
