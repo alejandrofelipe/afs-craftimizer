@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Artificer.Application.Fishing;
 
@@ -61,6 +62,15 @@ public static class OceanVoyage
     /// <summary>The voyage state points at a valid stop and the voyage is not over.</summary>
     public static bool IsActive(uint routeId, uint zone, int stopCount, bool finished)
         => routeId != 0 && !finished && zone < stopCount;
+
+    /// <summary>Fish of the spot the current points at: spectral spot while the current is active, else the normal one.</summary>
+    public static uint[] ActiveFish(OceanStop stop, bool spectral) => spectral ? stop.SpectralFish : stop.NormalFish;
+
+    /// <summary>All fish of the stop (normal + spectral), each once — a fish can live in both spots (ex.: Junior Jinbei).</summary>
+    public static List<uint> StopFish(OceanStop stop) => stop.NormalFish.Concat(stop.SpectralFish).Distinct().ToList();
+
+    /// <summary>Fish only the spectral current gives (not catchable at the normal spot).</summary>
+    public static List<uint> SpectralOnlyFish(OceanStop stop) => stop.SpectralFish.Except(stop.NormalFish).ToList();
 
     public static OceanStop? Next(IReadOnlyList<OceanStop> stops, uint zone)
         => zone + 1 < stops.Count ? stops[(int)zone + 1] : null;

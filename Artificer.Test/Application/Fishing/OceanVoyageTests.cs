@@ -67,4 +67,26 @@ public sealed class OceanVoyageTests
         Assert.IsNull(OceanVoyage.Next(stops, 2));
         Assert.IsNull(OceanVoyage.Next(stops, 5));
     }
+
+    // Junior Jinbei está nos dois pontos de Thavnair: a parada conta o peixe uma vez só.
+    private static readonly OceanStop Thavnair = new("Thavnair", FishOceanTime.Day, 336, 337, [10, 11, 51687], [12, 51687]);
+
+    [TestMethod]
+    public void StopFish_UnionWithoutDuplicates()
+        => CollectionAssert.AreEqual(new List<uint> { 10, 11, 51687, 12 }, OceanVoyage.StopFish(Thavnair));
+
+    [TestMethod]
+    public void SpectralOnlyFish_ExcludesFishAlsoInNormalSpot()
+        => CollectionAssert.AreEqual(new List<uint> { 12 }, OceanVoyage.SpectralOnlyFish(Thavnair));
+
+    [DataTestMethod]
+    [DataRow(false, new uint[] { 10, 11, 51687 })]
+    [DataRow(true, new uint[] { 12, 51687 })]
+    public void ActiveFish_FollowsSpectralCurrent(bool spectral, uint[] expected)
+        => CollectionAssert.AreEqual(expected, OceanVoyage.ActiveFish(Thavnair, spectral));
+
+    [TestMethod]
+    public void Missing_OfStop_CountsSharedFishOnce()
+        => Assert.AreEqual((1, 0), OceanVoyage.Missing(OceanVoyage.StopFish(Thavnair), FishOceanTime.Day, _ => FishOceanTime.Always,
+            id => id != 51687, _ => false));
 }

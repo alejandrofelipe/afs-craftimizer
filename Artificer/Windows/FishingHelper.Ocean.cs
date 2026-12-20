@@ -58,13 +58,13 @@ public sealed unsafe partial class FishingHelper
         _oceanNext = OceanVoyage.Next(stops, snap.Zone);
 
         var spotId = snap.Spectral ? stop.SpectralSpotId : stop.NormalSpotId;
-        var (now, other) = OceanVoyage.SplitByTime(snap.Spectral ? stop.SpectralFish : stop.NormalFish, stop.Time, OceanVoyage.TimeOf);
+        var (now, other) = OceanVoyage.SplitByTime(OceanVoyage.ActiveFish(stop, snap.Spectral), stop.Time, OceanVoyage.TimeOf);
         _oceanNow = now
             .OrderBy(id => OceanRoutes.IsBlue(id) ? 0 : 1) // OrderBy é estável
             .Select(id => MakeEntry(id, spotId, false, OceanRoutes.IsBlue(id)))
             .ToArray();
         _oceanOther = other.Select(id => $"{ItemName(id)} — {OceanTimesText(OceanVoyage.TimeOf(id))}").ToArray();
-        _trackedPredators = TrackedPredators(stop.NormalFish.Concat(stop.SpectralFish));
+        _trackedPredators = TrackedPredators(OceanVoyage.StopFish(stop));
     }
 
     private void DrawOcean()
@@ -73,15 +73,18 @@ public sealed unsafe partial class FishingHelper
         ImGuiUtils.DrawSectionHeader("Ocean Fishing", () =>
         {
             using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
-                ImGui.TextUnformatted($"{stop.Name} · {OceanVoyage.TimeName(stop.Time)}");
-            if (_oceanSpectral)
-            {
-                ImGui.SameLine(0, 0);
-                using (ImRaii.PushColor(ImGuiCol.Text, Colors.OceanBlue))
-                    ImGui.TextUnformatted(" · Spectral current");
-            }
+                ImGui.TextUnformatted(stop.Name);
             DrawHideCaughtCheckbox();
         });
+        // Horário e corrente numa linha própria: no cabeçalho não cabem nos 400px com nomes longos.
+        using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
+            ImGui.TextUnformatted(OceanVoyage.TimeName(stop.Time));
+        if (_oceanSpectral)
+        {
+            ImGui.SameLine(0, 0);
+            using (ImRaii.PushColor(ImGuiCol.Text, Colors.OceanBlue))
+                ImGui.TextUnformatted(" · Spectral current");
+        }
 
         DrawFishList(_oceanNow);
 
@@ -100,18 +103,19 @@ public sealed unsafe partial class FishingHelper
 
         if (!_oceanSpectral)
         {
-            var (missing, blue) = OceanVoyage.Missing(stop.SpectralFish, stop.Time, OceanVoyage.TimeOf, FishingLog.IsCaught, OceanRoutes.IsBlue);
+            // Só os peixes exclusivos do espectral: um que também sai no normal não é motivo para esperar a corrente.
+            var (missing, blue) = OceanVoyage.Missing(OceanVoyage.SpectralOnlyFish(stop), stop.Time, OceanVoyage.TimeOf, FishingLog.IsCaught, OceanRoutes.IsBlue);
             using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
-                ImGui.TextUnformatted(missing == 0 ? "Spectral current here: nothing missing" : $"Spectral current here: {MissingText(missing, blue)}");
+                ImGui.TextWrapped(missing == 0 ? "Spectral current here: nothing missing" : $"Spectral current here: {MissingText(missing, blue)}");
         }
 
         ImGui.Separator();
         if (_oceanNext is { } next)
         {
-            var fish = next.NormalFish.Concat(next.SpectralFish);
+            var fish = OceanVoyage.StopFish(next);
             var (missing, blue) = OceanVoyage.Missing(fish, next.Time, OceanVoyage.TimeOf, FishingLog.IsCaught, OceanRoutes.IsBlue);
             using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextMuted))
-                ImGui.TextUnformatted($"Next: {next.Name} · {OceanVoyage.TimeName(next.Time)} · {MissingText(missing, blue)}");
+                ImGui.TextWrapped($"Next: {next.Name} · {OceanVoyage.TimeName(next.Time)} · {MissingText(missing, blue)}");
             // PushId: a mesma isca pode estar na barra da parada atual (ids dos botões não podem colidir).
             using (ImRaii.PushId("ocean_next"))
                 DrawBaitBar(fish.Where(id => (OceanVoyage.TimeOf(id) & next.Time) != FishOceanTime.Never && !FishingLog.IsCaught(id)));
