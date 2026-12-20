@@ -20,6 +20,7 @@ public sealed unsafe partial class FishingHelper
     private (uint Route, uint Zone, bool Spectral)? _oceanKey;
     private SpotFishEntry[] _oceanNow = [];
     private string[] _oceanOther = [];
+    private long _checkedSlot = long.MinValue;
 
     // true = modo Ocean ativo neste frame (estado e caches atualizados).
     private bool UpdateOceanMode(Configuration config)
@@ -45,9 +46,24 @@ public sealed unsafe partial class FishingHelper
             _cacheSpotId = uint.MaxValue; // ao sair do barco, a v2 reconstrói o próprio cache (predadores incluídos)
         }
 
+        CheckSchedulePrediction(snap.RouteId);
+
         // Chave por PARADA (ponto normal): ligar/desligar a corrente espectral não zera a contagem de predadores.
         _state.Update(_oceanStop!.NormalSpotId, _trackedPredators);
         return true;
+    }
+
+    // Conferência da agenda (v3.1): rota prevista para o slot × rota real, uma vez por slot. Divergência = epoch do
+    // GatherBuddy ou ordem do IKDRouteTable mudou num patch.
+    private void CheckSchedulePrediction(uint routeId)
+    {
+        var slot = OceanSchedule.SlotAt(System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        if (slot == _checkedSlot)
+            return;
+        _checkedSlot = slot;
+        var predicted = OceanSchedule.PredictedRoute(slot, OceanSchedule.PortOf(routeId), OceanRouteTable.RoutesAt);
+        if (predicted != routeId)
+            Log.Warning($"[OceanSchedule] Predicted route {predicted} for slot {slot} ({OceanSchedule.DepartureTime(slot):u}), but the voyage is route {routeId}. The schedule epoch may need an update.");
     }
 
     private void RebuildOceanCaches(IReadOnlyList<OceanStop> stops, OceanFishingSnapshot snap)
